@@ -550,7 +550,23 @@ verifier() {
         return 1
     fi
     echo "VERSION du méta public : $(tr -d '[:space:]' < "$v/VERSION")"
-    ok "vérification : $N_COMPOSANTS sous-module(s) résolu(s), aucune URL ssh dans .gitmodules ni manifest.json."
+    # Badges affichés vs VERSION réelle — le drift historique (14 versions en
+    # 2026-11) n'a été vu que parce que rien ne le bloquait à la publication
+    # (audit du 12/12/2026, p.09).
+    if ! (cd "$v" && bash "$dossier_script/scripts/sync-parc-version.sh" --check >/dev/null 2>&1); then
+        refus "vérification : badges/version affichés du méta public en dérive de VERSION (sync-parc-version --check)."
+        return 1
+    fi
+    # Licences déclarées vs livrées — les deux dérives constatées le 12/12/2026.
+    if grep -q 'hub-mcp : \*\*MIT\*\*' "$v/README.md"; then
+        refus "vérification : README du méta public annonce MIT pour hub-mcp alors que LICENSE est AGPLv3."
+        return 1
+    fi
+    if [ -f "$v/hub-mcp/pyproject.toml" ] && grep -q 'Proprietary' "$v/hub-mcp/pyproject.toml"; then
+        refus "vérification : hub-mcp/pyproject.toml public ne déclare pas AGPLv3 (LICENSE = AGPLv3)."
+        return 1
+    fi
+    ok "vérification : $N_COMPOSANTS sous-module(s) résolu(s), badges et licences publiés conformes, aucune URL ssh."
     return 0
 }
 

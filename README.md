@@ -1,5 +1,10 @@
 # POULIDOR — parc d'applications branchées sur un Hub d'authentification self-hosted
 
+**Canal stable public : [`poulidor-hub`](https://github.com/poulidor-hub)** — ce méta-dépôt
+et ses sous-modules sont publiés ici ; installer uniquement depuis la commande ci-dessous.
+Toute autre source n'est pas un canal de référence (une seule source = incidents
+reproductibles).
+
 POULIDOR est un petit parc d'applications métier organisé autour d'un **Hub
 d'authentification auto-hébergé** : SSO par tokens JWT signés RS256, PKI interne,
 registre des applications, messagerie inter-apps, sauvegardes — l'alternative légère
@@ -7,7 +12,7 @@ et maîtrisée à Keycloak/Authentik, pensée pour une exploitation simple sur u
 unique.
 
 Le parc se compose de sept dépôts, publiés ici en open source (AGPLv3 pour le cœur,
-MIT pour le gabarit et le design system) :
+la CLI et hub-mcp ; MIT pour le gabarit et le design system) :
 
 | Dépôt | Rôle | Version |
 |-------|------|---------|
@@ -143,5 +148,6 @@ POULIDOR/
 ## Licences
 
 - `HUB_base` et le socle : **GNU AGPLv3** — voir [`HUB_base/LICENSE`](HUB_base/LICENSE).
-- Gabarit, design system, CLI, hub-mcp : **MIT**.
+- CLI (`hubctl`) et hub-mcp : **AGPLv3** — voir [`hubctl_src/LICENSE`](hubctl_src/LICENSE) et [`hub-mcp/LICENSE`](hub-mcp/LICENSE).
+- Gabarit et design system : **MIT** — voir [`HUBapp_TEMPLATE_base/LICENSE`](HUBapp_TEMPLATE_base/LICENSE) et [`HUBCSS/LICENSE`](HUBCSS/LICENSE).
 - Le nom « POULIDOR » et les logos ne sont pas couverts par ces licences.
