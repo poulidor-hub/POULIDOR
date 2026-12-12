@@ -557,7 +557,29 @@ verifier() {
         refus "vérification : badges/version affichés du méta public en dérive de VERSION (sync-parc-version --check)."
         return 1
     fi
-    # Licences déclarées vs livrées — les deux dérives constatées le 12/12/2026.
+    # Licences déclarées vs fichiers LICENSE livrés (audit du 12/12/2026,
+    # p.09) : la licence attendue est dérivée du composant et confrontée au
+    # contenu du LICENSE livré ET à la déclaration du README public — une
+    # dérive future (LICENSE modifiée, section réécrite) est refusée.
+    licence_verdicts=( "hubctl_src:AFFERO" "hub-mcp:AFFERO" "HUBapp_TEMPLATE_base:MIT" "HUBCSS:MIT" )
+    for verdict in "${licence_verdicts[@]}"; do
+        composant="${verdict%%:*}"
+        attendu="${verdict##*:}"
+        lic_file="$v/$composant/LICENSE"
+        if [ ! -f "$lic_file" ]; then
+            refus "vérification : LICENSE absent du composant public $composant."
+            return 1
+        fi
+        if ! head -c 2000 "$lic_file" | grep -qi "$attendu"; then
+            refus "vérification : LICENSE du composant public $composant ne mentionne pas $attendu."
+            return 1
+        fi
+        if ! grep -q "$composant/LICENSE" "$v/README.md"; then
+            refus "vérification : README du méta public ne référence pas la licence du composant $composant ($composant/LICENSE)."
+            return 1
+        fi
+    done
+    # Les deux dérives historiques du 12/12/2026 restent des garde-fous explicites.
     if grep -q 'hub-mcp : \*\*MIT\*\*' "$v/README.md"; then
         refus "vérification : README du méta public annonce MIT pour hub-mcp alors que LICENSE est AGPLv3."
         return 1
