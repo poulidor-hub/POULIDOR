@@ -1,3 +1,13 @@
+## [0.103.8] - 13 décembre 2026
+
+### ⚡ Pointeur : HUB_base 3.134.0 (indicateur « build en retard »)
+
+- **Pointeur** : `HUB_base` 3.133.1 → **3.134.0** — le centre de mises à jour
+  affiche « ⚠ tourne vX — rebuild requis » quand une app « à jour » (verdict
+  git) tourne encore sur un build antérieur : `running_version` (sonde
+  `/api/health`, VERSION cuit au build) ajoutée au `update-check` moteur,
+  chip HUBCSS warning côté front, informatif uniquement.
+
 ## [0.103.7] - 13 décembre 2026
 
 ### ⚡ Pointeur : hubctl 0.34.0 (doctor parallèle + ciblage CLI)
