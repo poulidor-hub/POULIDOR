@@ -16,30 +16,33 @@ la CLI et hub-mcp ; MIT pour le gabarit et le design system) :
 
 | Dépôt | Rôle | Version |
 |-------|------|---------|
-| [`HUB`](https://github.com/poulidor-hub/HUB) | Le Hub : SSO, PKI, registre des apps, messagerie, sauvegardes, WireGuard | ![version](https://img.shields.io/badge/version-3.133.1-blue) |
+| [`HUB`](https://github.com/poulidor-hub/HUB) | Le Hub : SSO, PKI, registre des apps, messagerie, sauvegardes, WireGuard | ![version](https://img.shields.io/badge/version-3.135.1-blue) |
 | [`HUBsocle`](https://github.com/poulidor-hub/HUBsocle) | Socle versionné des applications (API fine branchée sur le Hub) | ![version](https://img.shields.io/badge/version-2.48.1-blue) |
 | [`HUBapp-template`](https://github.com/poulidor-hub/HUBapp-template) | Gabarit d'application branchée sur le Hub (FastAPI + React) | ![version](https://img.shields.io/badge/version-2.41.0-blue) |
 | [`HUBCSS`](https://github.com/poulidor-hub/HUBCSS) | Design system CSS/JS servi aux applications | ![version](https://img.shields.io/badge/version-0.3.8-blue) |
-| [`hubctl`](https://github.com/poulidor-hub/hubctl) | CLI d'administration du parc (init, update, rollback, ateliers, coffre) | ![version](https://img.shields.io/badge/version-0.33.3-blue) |
-| [`hub-mcp`](https://github.com/poulidor-hub/hub-mcp) | Serveur MCP pour piloter le Hub depuis un assistant IA (66 outils) | ![version](https://img.shields.io/badge/version-0.16.4-blue) |
-| **POULIDOR** (ce dépôt) | Méta-dépôt : documentation, runbooks, scripts transverses | ![version](https://img.shields.io/badge/version-0.103.12-blue) |
+| [`hubctl`](https://github.com/poulidor-hub/hubctl) | CLI d'administration du parc (init, update, rollback, ateliers, coffre) | ![version](https://img.shields.io/badge/version-0.34.1-blue) |
+| [`hub-mcp`](https://github.com/poulidor-hub/hub-mcp) | Serveur MCP pour piloter le Hub depuis un assistant IA (66 outils) | ![version](https://img.shields.io/badge/version-0.16.5-blue) |
+| **POULIDOR** (ce dépôt) | Méta-dépôt : documentation, runbooks, scripts transverses | ![version](https://img.shields.io/badge/version-0.103.13-blue) |
 
 ---
 
 ## Aperçu
 
-Installation de zéro sur une VM Debian 12 (reproductible, voir plus bas) :
+Le Hub au centre, les applications autour — de la connexion au pilotage du parc :
 
 | | |
 |---|---|
 | ![Connexion SSO du Hub](docs/screenshots/hub-login.jpg) | ![Portail « Mes Applications »](docs/screenshots/hub-portail-apps.jpg) |
-| *Connexion SSO — tokens JWT RS256, PKI interne* | *Portail utilisateur : apps autorisées, favoris, rôles* |
-| ![Cockpit d'administration](docs/screenshots/hub-admin-cockpit.jpg) | ![Registre des applications](docs/screenshots/hub-registre-apps.jpg) |
-| *Administration : parc, OIDC, VPN, sauvegardes, DNS* | *Registre des apps : approbation, état en direct (SSE)* |
+| *Connexion SSO — tokens JWT RS256, PKI interne* | *Portail « Mes Applications » : apps autorisées, favoris, rôles* |
+| ![Cockpit d'administration](docs/screenshots/hub-admin-cockpit.png) | ![Mises à jour du parc](docs/screenshots/hub-admin-maj.png) |
+| *Cockpit d'administration : parc, VPN, OIDC, sauvegardes* | *Mises à jour : Hub, socle et 38 apps du parc, un clic* |
+| ![Sessions actives](docs/screenshots/hub-sessions.png) | ![Design system](docs/screenshots/hubcss-design-system.png) |
+| *Sessions actives : vue sécurité, déconnexion forcée* | *Design system HUBCSS : thèmes clair/sombre servis aux apps* |
 
-> Les captures sont issues d'une installation de zéro reproductible par les
-> mainteneurs : `scripts/test-fresh-install.sh` (VM Debian 12 éphémère, 22 vérifications,
-> 23 avec `--branch`).
+> Captures : connexion et portail issus d'une installation de zéro reproductible par
+> les mainteneurs : `scripts/test-fresh-install.sh` (VM Debian 12 éphémère, 22
+> vérifications, 23 avec `--branch`) ; les vues d'administration proviennent d'un
+> parc en production (données anonymisées).
 
 ## Installer un déploiement complet
 
@@ -130,6 +133,11 @@ jour locales se poussent vers votre propre dépôt privé (`origin`), jamais ver
 La documentation complète du parc vit dans ce dépôt : [`docs/guide-hub/`](docs/guide-hub/presentation.html)
 (presentation, installation, hubctl, ateliers…), plus les guides embarqués dans chaque
 composant (`HUB_base/docs/`, gabarit, hubctl).
+
+| |
+|---|
+| ![Guide technique intégré](docs/screenshots/hub-guide-doc.png) |
+| *Guide technique intégré : hubctl, architecture, ateliers* |
 
 ## Organisation du dépôt
 
