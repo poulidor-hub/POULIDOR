@@ -1,3 +1,16 @@
+## [0.103.7] - 13 décembre 2026
+
+### ⚡ Pointeur : hubctl 0.34.0 (doctor parallèle + ciblage CLI)
+
+- **Pointeur** : `hubctl_src` 0.33.3 → **0.34.0** — les fetchs apps de
+  `doctor` sont parallélisés (ThreadPool borné, ~10-20 s pour 40 apps au
+  lieu de 2-5 min, pire cas réseau borné) et le diagnostic se cible
+  (`--app SLUG` répétable, `--apps-only`) ; `run_checks` reste
+  rétrocompatible (`include_static`, défaut inchangé).
+- Inclut les travaux de publication déjà présents sur main (licences
+  vérifiées contre les fichiers LICENSE livrés, canal stable en tête de
+  README).
+
 ## [0.103.6] - 11 décembre 2026
 
 ### ⚡ Pointeur : HUB_base 3.133.1 (test routage blindé)
