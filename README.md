@@ -28,18 +28,21 @@ la CLI et hub-mcp ; MIT pour le gabarit et le design system) :
 
 ## Aperçu
 
-Installation de zéro sur une VM Debian 12 (reproductible, voir plus bas) :
+Le Hub au centre, les applications autour — de la connexion au pilotage du parc :
 
 | | |
 |---|---|
 | ![Connexion SSO du Hub](docs/screenshots/hub-login.jpg) | ![Portail « Mes Applications »](docs/screenshots/hub-portail-apps.jpg) |
-| *Connexion SSO — tokens JWT RS256, PKI interne* | *Portail utilisateur : apps autorisées, favoris, rôles* |
-| ![Cockpit d'administration](docs/screenshots/hub-admin-cockpit.jpg) | ![Registre des applications](docs/screenshots/hub-registre-apps.jpg) |
-| *Administration : parc, OIDC, VPN, sauvegardes, DNS* | *Registre des apps : approbation, état en direct (SSE)* |
+| *Connexion SSO — tokens JWT RS256, PKI interne* | *Portail « Mes Applications » : apps autorisées, favoris, rôles* |
+| ![Cockpit d'administration](docs/screenshots/hub-admin-cockpit.png) | ![Mises à jour du parc](docs/screenshots/hub-admin-maj.png) |
+| *Cockpit d'administration : parc, VPN, OIDC, sauvegardes* | *Mises à jour : Hub, socle et 38 apps du parc, un clic* |
+| ![Sessions actives](docs/screenshots/hub-sessions.png) | ![Design system](docs/screenshots/hubcss-design-system.png) |
+| *Sessions actives : vue sécurité, déconnexion forcée* | *Design system HUBCSS : thèmes clair/sombre servis aux apps* |
 
-> Les captures sont issues d'une installation de zéro reproductible par les
-> mainteneurs : `scripts/test-fresh-install.sh` (VM Debian 12 éphémère, 22 vérifications,
-> 23 avec `--branch`).
+> Captures : connexion et portail issus d'une installation de zéro reproductible par
+> les mainteneurs : `scripts/test-fresh-install.sh` (VM Debian 12 éphémère, 22
+> vérifications, 23 avec `--branch`) ; les vues d'administration proviennent d'un
+> parc en production (données anonymisées).
 
 ## Installer un déploiement complet
 
@@ -130,6 +133,11 @@ jour locales se poussent vers votre propre dépôt privé (`origin`), jamais ver
 La documentation complète du parc vit dans ce dépôt : [`docs/guide-hub/`](docs/guide-hub/presentation.html)
 (presentation, installation, hubctl, ateliers…), plus les guides embarqués dans chaque
 composant (`HUB_base/docs/`, gabarit, hubctl).
+
+| |
+|---|
+| ![Guide technique intégré](docs/screenshots/hub-guide-doc.png) |
+| *Guide technique intégré : hubctl, architecture, ateliers* |
 
 ## Organisation du dépôt
 
