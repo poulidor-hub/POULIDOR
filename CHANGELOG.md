@@ -1,3 +1,15 @@
+## [0.103.14] - 13 décembre 2026
+
+### ⚡ Pointeur hubctl 0.34.2 — retrait du print DEBUG résiduel dans `_ensure_unit`
+
+- Sous-module `hubctl_src` : `b24d81e` → `703a65e` (**0.34.2**) —
+  `fix(actions)`: retrait du print `DEBUG ensure_unit: …` dans `_ensure_unit`
+  (pollution des sorties CLI et des journaux à chaque (re)pose d'unit
+  systemd : hubctl-update, hubctl-atelier).
+- Fix reporté de l'host d'origine (commit `17d26e0`, branche jamais poussée) :
+  même diff exact re-déroulé sur le main courant ; tests `_ensure*` 264/266
+  verts, 2 échecs pré-existants prouvés par cycle stash.
+
 ## [0.103.13] - 13 décembre 2026
 
 ### 📚 README public : badges sous-modules automatiques + aperçu de la stack
