@@ -1,3 +1,15 @@
+## [0.103.9] - 13 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.135.0 — badge « Échec déploiement » admin-only + acquittement
+
+- `HUB_base` → `ae1a34d` (3.135.0) : le badge « Échec déploiement » du
+  dashboard n'est visible que des admins, acquittable en un clic (endpoint
+  admin `dismiss-deploy-alert`, colonne `deploy_alert_dismissed_job_id`
+  VARCHAR(80), migration 078 idempotente) ; réapparaît uniquement sur un
+  NOUVEL échec (clé = id de job). Miroir et journal hôte intacts.
+
+---
+
 ## [0.103.8] - 13 décembre 2026
 
 ### ⚡ Pointeur : HUB_base 3.134.0 (indicateur « build en retard »)
