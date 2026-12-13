@@ -1,3 +1,17 @@
+## [0.103.10] - 13 décembre 2026
+
+### ⚡ Pointeur hubctl 0.34.1 — images attendues d'une app lues résolues par compose
+
+- `hubctl_src` → `b24d81e` (0.34.1) : `_app_build_images` lisait la clé
+  `image:` du compose brut du work space — un `image:` déclaré avec des
+  variables compose passait littéral à `docker image inspect` (référence
+  invalide côté démon) → échec `image_missing` d'une installation ou mise
+  à jour alors que le build avait correctement taggé. Les tags attendus
+  viennent désormais de `docker compose config` (moteur du build, `.env`
+  final), avec repli d'expansion locale.
+
+---
+
 ## [0.103.9] - 13 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.135.0 — badge « Échec déploiement » admin-only + acquittement
