@@ -157,16 +157,16 @@ if [ "$CHECK" -eq 1 ]; then
     for f in "${targets[@]}"; do
         if grep -q -- "data-parc-version>${VERSION}<" "$f" 2>/dev/null \
            || grep -q -- "PARC_VERSION = \"${VERSION}\"" "$f" 2>/dev/null \
-           || [ "$(sed -n '/\*\*POULIDOR\*\*/{s|.*badge/version-\([0-9.]*\)-blue.*|\1|p;}' "$f" 2>/dev/null)" = "$VERSION" ]; then
+           || [ "$(sed -n '/\*\*POULIDOR\*\*/{s|.*badge/version-\([^)]*\)-blue.*|\1|p;}' "$f" 2>/dev/null)" = "$VERSION" ]; then
             ok "${f} → ${VERSION}"
         else
-            shown="$(sed -n '/\*\*POULIDOR\*\*/{s|.*badge/version-\([0-9.]*\)-blue.*|\1|p;}' "$f" 2>/dev/null | head -n1)"
+            shown="$(sed -n '/\*\*POULIDOR\*\*/{s|.*badge/version-\([^)]*\)-blue.*|\1|p;}' "$f" 2>/dev/null | head -n1)"
             echo "❌ ${f} — en retard : affiche '${shown:-?}' au lieu de '${VERSION}'" >&2
             drift=1
         fi
     done
     for repo in "${!SM_VERSION[@]}"; do
-        shown="$(sed -n "\|](https://github.com/poulidor-hub/${repo})|{s|.*badge/version-\([0-9.]*\)-blue.*|\1|p;}" "$readme" | head -n1)"
+        shown="$(sed -n "\|](https://github.com/poulidor-hub/${repo})|{s|.*badge/version-\([^)]*\)-blue.*|\1|p;}" "$readme" | head -n1)"
         if [ "$shown" = "${SM_VERSION[$repo]}" ]; then
             ok "badge ${repo} → ${SM_VERSION[$repo]}"
         else
@@ -189,7 +189,7 @@ for f in "${targets[@]}"; do
     sed -i \
         -e "s|data-parc-version>[^<]*<|data-parc-version>${VERSION}<|g" \
         -e "s|var PARC_VERSION = \"[^\"]*\";|var PARC_VERSION = \"${VERSION}\";|g" \
-        -e "/\*\*POULIDOR\*\*/s|badge/version-[0-9.]*-blue|badge/version-${VERSION}-blue|g" \
+        -e "/\*\*POULIDOR\*\*/s|badge/version-[^)]*-blue|badge/version-${VERSION}-blue|g" \
         "$f"
     if [ "$(md5sum "$f" | cut -d' ' -f1)" != "$before" ]; then
         echo "   ✏️  ${f} → ${VERSION}"
@@ -201,7 +201,7 @@ done
 if [ "$sm_lus" -gt 0 ]; then
     sed_args=()
     for repo in "${!SM_VERSION[@]}"; do
-        sed_args+=(-e "\|](https://github.com/poulidor-hub/${repo})|s|badge/version-[0-9.]*-blue|badge/version-${SM_VERSION[$repo]}-blue|g")
+        sed_args+=(-e "\|](https://github.com/poulidor-hub/${repo})|s|badge/version-[^)]*-blue|badge/version-${SM_VERSION[$repo]}-blue|g")
     done
     before="$(md5sum "$readme" | cut -d' ' -f1)"
     sed -i "${sed_args[@]}" "$readme"

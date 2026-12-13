@@ -29,7 +29,7 @@ pass() { echo "✅ $*"; }
 # ── helpers de lecture des badges ────────────────────────────────────────────
 # badge d'une ligne composant (identifiée par le lien poulidor-hub/<repo>)
 badge() {
-    sed -n "\|](https://github.com/poulidor-hub/$2)|{s|.*badge/version-\([0-9.]*\)-blue.*|\1|p;}" "$1/README.md"
+    sed -n "\|](https://github.com/poulidor-hub/$2)|{s|.*badge/version-\([^)]*\)-blue.*|\1|p;}" "$1/README.md"
 }
 # badge de la ligne du méta (identifiée par **POULIDOR**)
 meta_badge() {
@@ -64,7 +64,7 @@ cat > "$TMP/meta/README.md" <<'EOF'
 
 | Dépôt | Rôle | Version |
 |-------|------|---------|
-| [`HUB`](https://github.com/poulidor-hub/HUB) | Le Hub | ![version](https://img.shields.io/badge/version-9.9.9-blue) |
+| [`HUB`](https://github.com/poulidor-hub/HUB) | Le Hub | ![version](https://img.shields.io/badge/version-0.4.0-rc1-blue) |
 | [`hub-mcp`](https://github.com/poulidor-hub/hub-mcp) | Serveur MCP | ![version](https://img.shields.io/badge/version-9.9.9-blue) |
 | **POULIDOR** (ce dépôt) | Méta-dépôt | ![version](https://img.shields.io/badge/version-4.0.0-blue) |
 EOF
