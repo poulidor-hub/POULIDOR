@@ -1,3 +1,27 @@
+## [0.103.11] - 13 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.135.1 — interface : fin du refresh auto destructeur + diagnostic 403
+
+- `HUB_base` → `52dc43b` (3.135.1) : release d'interface déclenchée par la
+  vérification pré-release du parc.
+  - **Fiche app** : suppression du refresh auto des déploiements (poll 2 s
+    qui réécrivait la carte et refermait l'historique en pleine lecture) +
+    dirty-check du formulaire (les saisies non sauvegardées ne sont plus
+    écrasées par un re-préfill).
+  - **Page Mises à jour** : suivi de job espacé à 5 s (plafond 2 h et
+    suspension onglet caché inchangés), suppression du tick 2 s du bandeau
+    de suivi (rendu aux événements réels du job uniquement).
+  - **403** : toast explicite dédoublonné, détection du token de service
+    account dans le navigateur (retour propre à la connexion), arrêt
+    définitif de tous les polls admin sur 403 (fin du martèlement de
+    l'ErrorLog — 5×/endpoint/60 s mesuré avant fix, 1× puis silence
+    après), message d'état dégradé du cockpit cohérent.
+- Vérifié en conditions réelles : navigation admin/non-admin, rétrogradation
+  admin en cours de session, harnais sur modules cuits (5/5 assertions
+  dirty-check), 13/13 suites front `.mjs`.
+
+---
+
 ## [0.103.10] - 13 décembre 2026
 
 ### ⚡ Pointeur hubctl 0.34.1 — images attendues d'une app lues résolues par compose
