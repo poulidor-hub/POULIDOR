@@ -49,10 +49,12 @@ Détecter la source de version dans cet ordre :
    - **Prépendre** une nouvelle entrée en tête du `CHANGELOG.md` (après le header `---`), au format de la section « Format ».
    - Synchroniser tout fichier dérivé présent ; absent → ignorer.
    - **Méta-repo POULIDOR uniquement** — resynchroniser aussi la version **affichée** :
-     `bash scripts/sync-parc-version.sh <nouvelle_version>` (badge README, `guide.js`,
-     footers `data-parc-version` des pages `docs/guide-hub/`) — vérification :
+     `bash scripts/sync-parc-version.sh <nouvelle_version>` (badge README du méta,
+     badges de version des **sous-modules** du tableau — lus aux pointeurs commités,
+     `guide.js`, footers `data-parc-version` des pages `docs/guide-hub/`) — vérification :
      `bash scripts/sync-parc-version.sh --check` (exit 1 = drift). **Inclure ces fichiers
-     au commit de release** (sinon la version affichée dérive — cf. garde-fous).
+     au commit de release** (sinon la version affichée dérive — cf. garde-fous ;
+     `publish-public.sh` refuse la publication si `--check` est rouge).
 5. **Sinon, `package.json` avec `"version"`** (ex. HUBCSS) :
    - `npm version <level> --no-git-tag-version` (met à jour `package.json` + `package-lock.json`).
    - Prépendre l'entrée CHANGELOG comme ci-dessus.
