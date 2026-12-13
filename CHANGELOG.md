@@ -1,3 +1,18 @@
+## [0.103.12] - 13 décembre 2026
+
+### ⚡ Pointeur hub-mcp 0.16.5 — licence déclarée du paquet : AGPL-3.0-or-later
+
+- `hub-mcp` → `92aa63a` (0.16.5) : `pyproject.toml` déclarait
+  `license = Proprietary` à contretemps du `LICENSE` AGPLv3 livré — le
+  runbook `publish-public.sh --verify` refusait la publication publique
+  (dérive historique de l'audit du 12/12/2026). La correction locale de
+  mainteneur du 12/12 est intégrée ; la release apporte le bump 0.16.5 et
+  le changelog.
+- Publication publique déclenchée dans la foulée : HUB 3.135.1, hubctl
+  0.34.1, méta 0.103.12, licence hub-mcp conforme.
+
+---
+
 ## [0.103.11] - 13 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.135.1 — interface : fin du refresh auto destructeur + diagnostic 403
