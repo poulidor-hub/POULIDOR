@@ -1,3 +1,22 @@
+## [0.103.13] - 13 décembre 2026
+
+### 📚 README public : badges sous-modules automatiques + aperçu de la stack
+
+- `scripts/sync-parc-version.sh` resynchronise désormais les badges de version
+  des **sous-modules** du tableau README sur les versions **aux pointeurs
+  commités** (lecture `VERSION` → `pyproject.toml` → `package.json`, refus net
+  sur sous-module non initialisé ou ligne manquante — collecte avant écriture).
+  Le `--check` étendu est déjà branché dans `publish-public.sh` : une release
+  dont l'affichage dérive n'est plus publiable.
+- Badges corrigés (édition manuelle en retard) : HUB 3.135.1, hubctl 0.34.1,
+  hub-mcp 0.16.5.
+- Aperçu de l'accueil en galerie thématique (3×2) : connexion SSO, portail,
+  cockpit d'administration, centre de mises à jour, sessions actives, design
+  system — les 4 vues d'administration proviennent d'un parc en production
+  (données anonymisées) ; le guide technique illustre la section Documentation.
+
+---
+
 ## [0.103.12] - 13 décembre 2026
 
 ### ⚡ Pointeur hub-mcp 0.16.5 — licence déclarée du paquet : AGPL-3.0-or-later
