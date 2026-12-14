@@ -1,3 +1,22 @@
+## [0.103.17] - 14 décembre 2026
+
+### 🔧 Pointeur HUB_base 3.135.3 — détection TLS du portail + install sudo-safe
+
+- **Pointeur HUB_base → 3.135.3**, suite de la série incident 14/12 (3.135.2
+  = réparation des permissions) :
+  - healthcheck du hub-frontend **HTTPS-aware** (`docker-compose.override.yml`)
+    : le mode promis doit être servi — un portail TLS mort apparaît désormais
+    « unhealthy » en ~2 min au lieu de rester vert (signal absent de
+    l'incident du 14/12, où le conteneur restait « healthy » sur son test
+    `:80` aveugle au TLS) ;
+  - `install.sh` sudo-safe : `HOST_UID`/`HOST_GID` = uid/gid du réel
+    utilisateur (`SUDO_UID`/`SUDO_GID`, fallback `id -u`/`id -g`) — l'ancien
+    code écrivait 0 sous sudo, et le défaut fixe `1000` du `.env.example` ne
+    suit pas un premier utilisateur ≠ 1000 (le cœur de l'incident).
+  Détails et recettes dans le CHANGELOG HUB_base 3.135.3.
+
+---
+
 ## [0.103.16] - 14 décembre 2026
 
 ### 🔧 MCP hub robuste au contexte de lancement + pointeur HUB_base 3.135.2
