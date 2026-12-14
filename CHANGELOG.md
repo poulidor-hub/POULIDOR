@@ -1,3 +1,29 @@
+## [0.103.16] - 14 décembre 2026
+
+### 🔧 MCP hub robuste au contexte de lancement + pointeur HUB_base 3.135.2
+
+- **`opencode.json`** : le serveur MCP hub est lancé via le wrapper
+  `mcp-hub.sh` (`["bash", "mcp-hub.sh"]`) au lieu de la commande directe
+  `bash -c "cd hub-mcp && exec python3 -m hub_mcp.server"`. La commande
+  directe hérite l'environnement du shell appelant : hors shell interactif
+  (IDE, lanceur graphique), HUB_BASE_URL / HUB_ADMIN_USERNAME /
+  HUB_ADMIN_PASSWORD (fournis par `.secrets`, gitigné) n'arrivent jamais au
+  process → chaque appel d'outil MCP échouait (« hub_mcp: aucun backend
+  utilisable »). Le wrapper (v0.40.2) documentait ce câblage dans son
+  en-tête sans que `opencode.json` ne le suive. Validé par test rouge/vert
+  sous environnement minimal : ancien câblage → erreur backend à chaque
+  tool ; nouveau câblage → réponses normales.
+- **Pointeur HUB_base → 3.135.2** : les certificats du hub (chaîne
+  `certs/` → `certs/server/hub/`) sont désormais posés en 0755 et la clé
+  serveur chgrpée à `${HOST_GID}` par l'entrypoint de hub-api — répare le
+  portail HTTPS mort avec le frontend non-privilégié de 3.135.1 (nginx
+  uid 101, CapEff=0, no-new-privileges : incapable de traverser des dirs
+  0710 ou de lire une clé 0640 d'un groupe non porté → vhost TLS jamais
+  monté, 443 muet, conteneur « healthy » sur son healthcheck :80).
+  Détails et recette dans le CHANGELOG HUB_base 3.135.2.
+
+---
+
 ## [0.103.15] - 14 décembre 2026
 
 ### 🖼️ Page org en images + README org synchronisé automatiquement
