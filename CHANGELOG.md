@@ -1,3 +1,23 @@
+## [0.103.15] - 14 décembre 2026
+
+### 🖼️ Page org en images + README org synchronisé automatiquement
+
+- **Profil org** (`poulidor-hub/.github`, géré à la main jusqu'ici — 25+
+  versions de retard constatées le 14/12) : versions à jour et section
+  « La stack en images » (captures servies par le dépôt POULIDOR, zéro
+  duplication).
+- **`sync-parc-version.sh` couvre le README org** : si le dépôt `.github`
+  est cloné à côté du parc (`../poulidor-hub.github`, surcharge
+  `README_ORG_DIR`), la même commande resynchronise ses 7 badges — POULIDOR
+  compris, identifié par son lien — avec la même garantie collecte-avant-
+  écriture et un `--check` étendu ; absent → ignoré silencieusement.
+- **Galerie du README méta** : retrait des 2 captures basse résolution
+  (connexion SSO, portail d'install de test) — galerie 2×2 : cockpit,
+  mises à jour, sessions actives, design system ; JPG supprimés du dépôt.
+- Test de régression étendu à la cible org (6/6).
+
+---
+
 ## [0.103.14] - 13 décembre 2026
 
 ### ⚡ Pointeur hubctl 0.34.2 — retrait du print DEBUG résiduel dans `_ensure_unit`

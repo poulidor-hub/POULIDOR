@@ -11,7 +11,10 @@
 # historique, non régressé ici).
 #
 # Fixture : méta de test avec deux sous-modules réels (HUB_base, hub-mcp) et
-# un README au format exact du tableau public. Tout est factice et local.
+# un README au format exact du tableau public, plus un README de PROFIL ORG
+# (clone local du dépôt public .github, à côté du méta) dont les badges doivent
+# être resynchronisés dans la même commande — POULIDOR compris. Tout est
+# factice et local.
 set -euo pipefail
 
 SCRIPTS="$(cd "$(dirname "$0")/.." && pwd)"
@@ -33,7 +36,11 @@ badge() {
 }
 # badge de la ligne du méta (identifiée par **POULIDOR**)
 meta_badge() {
-    sed -n '/\*\*POULIDOR\*\*/{s|.*badge/version-\([0-9.]*\)-blue.*|\1|p;}' "$1/README.md"
+    sed -n '/\*\*POULIDOR\*\*/{s|.*badge/version-\([^)]*\)-blue.*|\1|p;}' "$1/README.md"
+}
+# badge du README org (fichier profile/README.md du dépôt .github fixture)
+org_badge() {
+    sed -n "\|](https://github.com/poulidor-hub/$1)|{s|.*badge/version-\([^)]*\)-blue.*|\1|p;}" "$TMP/poulidor-hub.github/profile/README.md"
 }
 
 # ── fixture : deux composants, un méta, deux sous-modules ───────────────────
@@ -77,6 +84,19 @@ git -C "$TMP/meta" commit -qm "sous-modules"
 # le script lit VERSION/README/git du dépôt COURANT : tout le test se joue dans la fixture
 cd "$TMP/meta"
 
+# README du profil org (clone public .github à côté du parc), versions volontairement dérivées
+mkdir -p "$TMP/poulidor-hub.github/profile"
+cat > "$TMP/poulidor-hub.github/profile/README.md" <<'EOF'
+# POULIDOR — profil de test
+
+| Dépôt | Rôle | Version |
+|---|---|---|
+| [`HUB`](https://github.com/poulidor-hub/HUB) | Le Hub | ![v](https://img.shields.io/badge/version-8.8.8-blue) |
+| [`hub-mcp`](https://github.com/poulidor-hub/hub-mcp) | Serveur MCP | ![v](https://img.shields.io/badge/version-8.8.8-blue) |
+| [`POULIDOR`](https://github.com/poulidor-hub/POULIDOR) | Méta-dépôt | ![v](https://img.shields.io/badge/version-4.4.4-blue) |
+EOF
+org_avant="$(md5sum "$TMP/poulidor-hub.github/profile/README.md" | cut -d' ' -f1)"
+
 # ── 1. sync puis --check : les trois badges sont justes ─────────────────────
 bash "$SYNC" 5.0.0 > "$TMP/sync1.log" 2>&1 \
     || fail "sync 5.0.0 a échoué : $(cat "$TMP/sync1.log")"
@@ -88,7 +108,18 @@ bash "$SYNC" 5.0.0 > "$TMP/sync1.log" 2>&1 \
     || fail "badge méta = '$(meta_badge "$TMP/meta")' au lieu de '5.0.0' (comportement historique régressé)"
 bash "$SYNC" --check > "$TMP/check1.log" 2>&1 \
     || fail "--check devrait être vert après sync : $(cat "$TMP/check1.log")"
-pass "sync + --check : badges HUB 1.2.3, hub-mcp 0.9.1 (pyproject), méta 5.0.0"
+grep -q "poulidor-hub.github" "$TMP/check1.log" \
+    || fail "--check doit couvrir le README org : $(cat "$TMP/check1.log")"
+pass "sync + --check : badges HUB 1.2.3, hub-mcp 0.9.1 (pyproject), méta 5.0.0, org couvert"
+
+# ── 1bis. le README org est resynchronisé dans la même commande ─────────────
+[ "$(org_badge "HUB")" = "1.2.3" ] \
+    || fail "badge org HUB = '$(org_badge "HUB")' au lieu de '1.2.3'"
+[ "$(org_badge "hub-mcp")" = "0.9.1" ] \
+    || fail "badge org hub-mcp = '$(org_badge "hub-mcp")' au lieu de '0.9.1'"
+[ "$(org_badge "POULIDOR")" = "5.0.0" ] \
+    || fail "badge org POULIDOR = '$(org_badge "POULIDOR")' au lieu de '5.0.0'"
+pass "README org resynchronisé : HUB 1.2.3, hub-mcp 0.9.1, POULIDOR 5.0.0"
 
 # ── 2. pointeur avancé sans resync : --check rouge et cite le repo ──────────
 # le commit se fait DANS le checkout sous-module (comme un mainteneur), puis
@@ -116,16 +147,21 @@ bash "$SYNC" 5.0.0 > "$TMP/sync3.log" 2>&1 \
     || fail "badge HUB = '$(badge "$TMP/meta" HUB)' : doit venir du POINTEUR (2.0.0), pas du checkout décalé (1.2.3)"
 bash "$SYNC" --check > /dev/null 2>&1 \
     || fail "--check devrait être vert après resync sur pointeur"
-pass "resync avec checkout décalé : badge HUB = version du pointeur (2.0.0)"
+[ "$(org_badge "HUB")" = "2.0.0" ] \
+    || fail "badge org HUB = '$(org_badge "HUB")' : le pointeur, pas le checkout décalé"
+pass "resync avec checkout décalé : badge HUB = version du pointeur (2.0.0), org compris"
 
 # ── 4. sous-module déclaré non initialisé : refus, README intact ────────────
 rm -rf "$TMP/meta/HUB_base" "$TMP/meta/.git/modules/HUB_base"
 avant="$(md5sum "$TMP/meta/README.md" | cut -d' ' -f1)"
+org_avant="$(md5sum "$TMP/poulidor-hub.github/profile/README.md" | cut -d' ' -f1)"
 if bash "$SYNC" 5.0.0 > "$TMP/sync4.log" 2>&1; then
     fail "sync doit refuser un sous-module déclaré mais non initialisé"
 fi
 [ "$(md5sum "$TMP/meta/README.md" | cut -d' ' -f1)" = "$avant" ] \
     || fail "README modifié malgré le refus (aucune écriture partielle tolérée)"
+[ "$(md5sum "$TMP/poulidor-hub.github/profile/README.md" | cut -d' ' -f1)" = "$org_avant" ] \
+    || fail "README org modifié malgré le refus"
 grep -qi "submodule update --init" "$TMP/sync4.log" \
     || fail "le refus doit indiquer le remède (git submodule update --init) : $(cat "$TMP/sync4.log")"
 pass "sous-module non initialisé : refus net, README intact, remède indiqué"
@@ -137,13 +173,16 @@ mv "$TMP/meta/README.court" "$TMP/meta/README.md"
 # badge HUB volontairement faux : il ne doit PAS être réécrit par ce sync refusé
 sed -i "\|](https://github.com/poulidor-hub/HUB)|s|badge/version-2.0.0-blue|badge/version-9.9.9-blue|" "$TMP/meta/README.md"
 avant="$(md5sum "$TMP/meta/README.md" | cut -d' ' -f1)"
+org_avant="$(md5sum "$TMP/poulidor-hub.github/profile/README.md" | cut -d' ' -f1)"
 if bash "$SYNC" 5.0.0 > "$TMP/sync5.log" 2>&1; then
     fail "sync doit refuser quand la ligne d'un sous-module manque au README"
 fi
 [ "$(md5sum "$TMP/meta/README.md" | cut -d' ' -f1)" = "$avant" ] \
     || fail "README écrit malgré l'erreur (la collecte doit précéder toute écriture)"
+[ "$(md5sum "$TMP/poulidor-hub.github/profile/README.md" | cut -d' ' -f1)" = "$org_avant" ] \
+    || fail "README org écrit malgré l'erreur"
 grep -q "hub-mcp" "$TMP/sync5.log" \
     || fail "l'erreur doit nommer le repo sans ligne (hub-mcp) : $(cat "$TMP/sync5.log")"
-pass "ligne manquante : erreur nommée (hub-mcp), aucun badge écrit"
+pass "ligne manquante : erreur nommée (hub-mcp), aucun badge écrit (méta et org)"
 
-pass "test_sync_parc_version : 5/5"
+pass "test_sync_parc_version : 6/6"

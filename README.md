@@ -22,7 +22,7 @@ la CLI et hub-mcp ; MIT pour le gabarit et le design system) :
 | [`HUBCSS`](https://github.com/poulidor-hub/HUBCSS) | Design system CSS/JS servi aux applications | ![version](https://img.shields.io/badge/version-0.3.8-blue) |
 | [`hubctl`](https://github.com/poulidor-hub/hubctl) | CLI d'administration du parc (init, update, rollback, ateliers, coffre) | ![version](https://img.shields.io/badge/version-0.34.2-blue) |
 | [`hub-mcp`](https://github.com/poulidor-hub/hub-mcp) | Serveur MCP pour piloter le Hub depuis un assistant IA (66 outils) | ![version](https://img.shields.io/badge/version-0.16.5-blue) |
-| **POULIDOR** (ce dépôt) | Méta-dépôt : documentation, runbooks, scripts transverses | ![version](https://img.shields.io/badge/version-0.103.14-blue) |
+| **POULIDOR** (ce dépôt) | Méta-dépôt : documentation, runbooks, scripts transverses | ![version](https://img.shields.io/badge/version-0.103.15-blue) |
 
 ---
 
@@ -32,17 +32,14 @@ Le Hub au centre, les applications autour — de la connexion au pilotage du par
 
 | | |
 |---|---|
-| ![Connexion SSO du Hub](docs/screenshots/hub-login.jpg) | ![Portail « Mes Applications »](docs/screenshots/hub-portail-apps.jpg) |
-| *Connexion SSO — tokens JWT RS256, PKI interne* | *Portail « Mes Applications » : apps autorisées, favoris, rôles* |
 | ![Cockpit d'administration](docs/screenshots/hub-admin-cockpit.png) | ![Mises à jour du parc](docs/screenshots/hub-admin-maj.png) |
 | *Cockpit d'administration : parc, VPN, OIDC, sauvegardes* | *Mises à jour : Hub, socle et 38 apps du parc, un clic* |
 | ![Sessions actives](docs/screenshots/hub-sessions.png) | ![Design system](docs/screenshots/hubcss-design-system.png) |
 | *Sessions actives : vue sécurité, déconnexion forcée* | *Design system HUBCSS : thèmes clair/sombre servis aux apps* |
 
-> Captures : connexion et portail issus d'une installation de zéro reproductible par
-> les mainteneurs : `scripts/test-fresh-install.sh` (VM Debian 12 éphémère, 22
-> vérifications, 23 avec `--branch`) ; les vues d'administration proviennent d'un
-> parc en production (données anonymisées).
+> Vues d'un parc en production (données anonymisées). L'installation de zéro
+> reste reproductible par les mainteneurs : `scripts/test-fresh-install.sh`
+> (VM Debian 12 éphémère, 22 vérifications, 23 avec `--branch`).
 
 ## Installer un déploiement complet
 

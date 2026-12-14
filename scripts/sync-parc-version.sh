@@ -25,6 +25,9 @@
 #                                      de version des sous-modules (tableau)
 #   - docs/guide-hub/assets/guide.js   var PARC_VERSION = "…"
 #   - docs/guide-hub/*.html            <span data-parc-version>…</span>
+#   - README du profil org, si le dépôt public .github est cloné à côté du
+#     parc (../poulidor-hub.github/profile/README.md ; emplacement surchargé
+#     par README_ORG_DIR) : badges de la table org, POULIDOR compris.
 #
 # Sortie : 0 = OK (synchronisé ou sain), 1 = drift/refus détecté (--check ou
 #          sous-module illisible), 2 = usage. Idempotent : resynchroniser ne
@@ -48,7 +51,8 @@ usage: bash scripts/sync-parc-version.sh <version>
 <version> : MAJOR.MINOR.PATCH (ex. 0.80.8)
 Sans --check : écrit <version> dans le badge README (méta), les badges de
 version des sous-modules du tableau, guide.js et les footers des pages
-docs/guide-hub/. Avec --check : compare à <version> ou au fichier VERSION
+docs/guide-hub/ — et les badges du README org si le dépôt .github est cloné
+à côté du parc. Avec --check : compare à <version> ou au fichier VERSION
 (exit 1 si drift).
 EOF
     exit 2
@@ -123,6 +127,13 @@ if [ -d docs/guide-hub ]; then
     while IFS= read -r f; do targets+=("$f"); done < <(grep -rl 'data-parc-version' docs/guide-hub --include='*.html' 2>/dev/null | sort)
 fi
 
+# cible optionnelle : README du profil org (dépôt public .github cloné à côté
+# du parc ; emplacement surchargé par README_ORG_DIR) — absent → ignoré :
+# composants seuls, forks et fixtures n'ont rien à synchroniser.
+org_dir="${README_ORG_DIR:-$(dirname "$PWD")/poulidor-hub.github}"
+org_readme="$org_dir/profile/README.md"
+[ -f "$org_readme" ] && targets+=("$org_readme")
+
 if [ "${#targets[@]}" -eq 0 ]; then
     info "aucun fichier cible trouvé (hors méta-repo ?) — rien à faire"
     exit 0
@@ -151,10 +162,39 @@ for entree in "${SUBMODULES[@]}"; do
     sm_lus=$((sm_lus + 1))
 done
 
+# cible org : mêmes versions + le badge POULIDOR (la table org identifie le
+# méta par son lien poulidor-hub/POULIDOR, contrairement au README méta).
+# Validation des lignes AVANT toute écriture (même invariant que le méta).
+declare -A ORG_VERSION=()
+if [ -f "$org_readme" ]; then
+    for repo in "${!SM_VERSION[@]}"; do ORG_VERSION["$repo"]="${SM_VERSION[$repo]}"; done
+    ORG_VERSION["POULIDOR"]="$VERSION"
+    for repo in "${!ORG_VERSION[@]}"; do
+        if ! grep -q -- "](https://github.com/poulidor-hub/${repo})" "$org_readme"; then
+            echo "❌ ${org_readme} : pas de ligne de badge pour ${repo} (lien poulidor-hub/${repo} introuvable)" >&2
+            exit 1
+        fi
+    done
+fi
+
 # ── --check : comparaison sans écriture ──────────────────────────────
 if [ "$CHECK" -eq 1 ]; then
     drift=0
     for f in "${targets[@]}"; do
+        if [ "$f" = "$org_readme" ]; then
+            org_drift=0
+            for repo in "${!ORG_VERSION[@]}"; do
+                shown="$(sed -n "\|](https://github.com/poulidor-hub/${repo})|{s|.*badge/version-\([^)]*\)-blue.*|\1|p;}" "$f" | head -n1)"
+                if [ "$shown" = "${ORG_VERSION[$repo]}" ]; then
+                    ok "badge org ${repo} → ${ORG_VERSION[$repo]}"
+                else
+                    echo "❌ badge org ${repo} — en retard : affiche '${shown:-absent}' au lieu de '${ORG_VERSION[$repo]}'" >&2
+                    org_drift=1
+                fi
+            done
+            [ "$org_drift" -eq 0 ] && ok "${f} → ${VERSION} (badge POULIDOR + sous-modules)" || drift=1
+            continue
+        fi
         if grep -q -- "data-parc-version>${VERSION}<" "$f" 2>/dev/null \
            || grep -q -- "PARC_VERSION = \"${VERSION}\"" "$f" 2>/dev/null \
            || [ "$(sed -n '/\*\*POULIDOR\*\*/{s|.*badge/version-\([^)]*\)-blue.*|\1|p;}' "$f" 2>/dev/null)" = "$VERSION" ]; then
@@ -186,30 +226,35 @@ fi
 changed=0
 for f in "${targets[@]}"; do
     before="$(md5sum "$f" | cut -d' ' -f1)"
+    if [ "$f" = "$org_readme" ]; then
+        sed_args=()
+        for repo in "${!ORG_VERSION[@]}"; do
+            sed_args+=(-e "\|](https://github.com/poulidor-hub/${repo})|s|badge/version-[^)]*-blue|badge/version-${ORG_VERSION[$repo]}-blue|g")
+        done
+        sed -i "${sed_args[@]}" "$f"
+        if [ "$(md5sum "$f" | cut -d' ' -f1)" != "$before" ]; then
+            echo "   ✏️  ${f} → badges org (méta + sous-modules)"
+            changed=$((changed + 1))
+        fi
+        continue
+    fi
     sed -i \
         -e "s|data-parc-version>[^<]*<|data-parc-version>${VERSION}<|g" \
         -e "s|var PARC_VERSION = \"[^\"]*\";|var PARC_VERSION = \"${VERSION}\";|g" \
         -e "/\*\*POULIDOR\*\*/s|badge/version-[^)]*-blue|badge/version-${VERSION}-blue|g" \
         "$f"
+    if [ "$f" = "$readme" ] && [ "$sm_lus" -gt 0 ]; then
+        sed_args=()
+        for repo in "${!SM_VERSION[@]}"; do
+            sed_args+=(-e "\|](https://github.com/poulidor-hub/${repo})|s|badge/version-[^)]*-blue|badge/version-${SM_VERSION[$repo]}-blue|g")
+        done
+        sed -i "${sed_args[@]}" "$readme"
+    fi
     if [ "$(md5sum "$f" | cut -d' ' -f1)" != "$before" ]; then
         echo "   ✏️  ${f} → ${VERSION}"
         changed=$((changed + 1))
     fi
 done
-
-# badges sous-modules : collecte déjà validée (versions + lignes) → écriture
-if [ "$sm_lus" -gt 0 ]; then
-    sed_args=()
-    for repo in "${!SM_VERSION[@]}"; do
-        sed_args+=(-e "\|](https://github.com/poulidor-hub/${repo})|s|badge/version-[^)]*-blue|badge/version-${SM_VERSION[$repo]}-blue|g")
-    done
-    before="$(md5sum "$readme" | cut -d' ' -f1)"
-    sed -i "${sed_args[@]}" "$readme"
-    if [ "$(md5sum "$readme" | cut -d' ' -f1)" != "$before" ]; then
-        echo "   ✏️  ${readme} → badges sous-modules (${sm_lus} lus aux pointeurs)"
-        changed=$((changed + 1))
-    fi
-fi
 
 if [ "$changed" -eq 0 ]; then
     ok "rien à faire — version affichée déjà en ${VERSION}"
