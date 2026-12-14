@@ -24,8 +24,7 @@
         "type": "local",
         "command": [
           "bash",
-          "-c",
-          "cd hub-mcp && exec python3 -m hub_mcp.server"
+          "mcp-hub.sh"
         ],
         "disabled": false
       }
