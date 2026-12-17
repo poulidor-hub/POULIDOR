@@ -544,7 +544,7 @@ que ça fonctionne.
 1. Le flux de lancement HUB livre `?access_token=<frais>` **sans** `refresh_token` dans l'URL.
 2. L'app conserve en localStorage un refresh token d'une session précédente, **consommé par
    la rotation** du HUB (refresh proactif du dashboard 2 min avant expiration du JWT —
-   toutes les ~28 min à l'époque du TTL 30 min, aujourd'hui ~2 min avant la 8e heure).
+   toutes les ~28 min à l'époque du TTL 30 min, ~2 min avant la 8e heure à l'époque du TTL 8 h).
 3. Variante aggravante (ex. exemple-app avant 2.15.3) : état initial lu depuis le localStorage
    **seulement**, avec le token URL traité dans un effet *après* le mount → si le token
    localStorage est expiré, `logout()` est déclenché **avant** que le token frais de l'URL

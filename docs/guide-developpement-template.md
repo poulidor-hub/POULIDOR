@@ -100,7 +100,7 @@
    ⚠️ EventSource ne supporte pas les headers HTTP → token en query string obligatoire
 2. nginx → proxy /hub/ vers le Hub (proxy_buffering off)
 3. Le Hub pousse les notifications en temps réel
-4. Refresh proactif du token : 2 min avant expiration (TTL 8 h par défaut)
+4. Refresh proactif du token : 2 min avant expiration (TTL 15 min par défaut)
 ```
 
 ### Pattern Outbox
@@ -388,7 +388,7 @@ created_at = Column(DateTime, default=datetime.utcnow)
 ### 3.6 JWT et SSE — Contraintes
 
 - **SSE via `EventSource`** : le token JWT DOIT être passé en query string (`?token=...`) car `EventSource` ne supporte pas les headers HTTP personnalisés.
-- **Refresh proactif** : côté frontend, rafraîchir le token 2 minutes avant son expiration (TTL par défaut : **8 h** — `ACCESS_TOKEN_EXPIRE_MINUTES=480`, défaut déploiement LAN).
+- **Refresh proactif** : côté frontend, rafraîchir le token 2 minutes avant son expiration (TTL par défaut : **15 min** — `ACCESS_TOKEN_EXPIRE_MINUTES=15`).
 - **`ExpiredSignatureError`** : ne JAMAIS avaler cette exception dans `hub_auth._try_decode()`. Elle doit remonter pour que le frontend puisse déclencher un refresh.
 
 ### 3.7 Logging
