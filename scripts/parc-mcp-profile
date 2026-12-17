@@ -1,0 +1,283 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 POULIDOR Audit & Développement (Valérian Poulidor)
+#
+# parc-mcp-profile — bascule EXPLICITE du profil hub-mcp (méta-repo POULIDOR).
+#
+# hub-mcp 0.17.0 expose ses tools par profils :
+#   everyday (21) : observer & communiquer — défaut du serveur
+#   support  (46) : everyday + diagnostic, audit, backups, registration, atelier
+#   full     (66) : tout, y compris les 3 tools réservés depuis 0.17.0
+#                   (hub_raw_call, hub_backup_restore, hub_atelier_close_all)
+#
+# SANS bascule implicite : rien n'est écrit sans <profil> explicite ; l'état
+# seul (sans argument) ne modifie rien.
+# Persistance méta-repo : .secrets (gitigné, jamais committé), variable
+# HUB_MCP_PROFILE — sourcée par mcp-hub.sh (set -a) au lancement du serveur.
+# Persistance apps : clé environment.HUB_MCP_PROFILE dans l'entrée MCP "hub"
+# de APPS/<slug>/opencode.json.
+#
+# Détection d'une app hub-connectée : entrée MCP nommée "hub" dans son
+# opencode.json (mcp.servers.hub ou mcp.hub) — JAMAIS le contenu de la
+# commande (hub_mcp.server en direct n'est pas un critère).
+#
+# Usage :
+#   parc-mcp-profile                     état : profil méta + tableau des apps
+#   parc-mcp-profile <profil>            bascule du méta-repo (.secrets)
+#   parc-mcp-profile <profil> --apps     étend la bascule aux apps détectées
+# Options :
+#   --yes   confirme la bascule vers full sans interaction (scripter)
+#   -h | --help   cette aide
+#
+# Exit : 0 = OK · 1 = refusé/annulé · 2 = usage invalide ou profil inconnu
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)" || exit 1
+
+SECRETS_FILE=".secrets"
+APPS_DIR="APPS"
+
+usage() {
+    cat <<'EOF'
+parc-mcp-profile — bascule explicite du profil hub-mcp
+
+Usage :
+  parc-mcp-profile                     état (lecture seule)
+  parc-mcp-profile <profil>            bascule du méta-repo (.secrets)
+  parc-mcp-profile <profil> --apps     étend la bascule aux apps détectées
+
+Profils :
+  everyday   21 tools — observer & communiquer (défaut serveur)
+  support    46 tools — everyday + diagnostic, audit, backups, atelier…
+  full       66 tools — tout, y compris hub_raw_call, hub_backup_restore,
+             hub_atelier_close_all (réservés full depuis hub-mcp 0.17.0)
+
+Options :
+  --yes          confirme la bascule vers full sans interaction (scripter)
+  -h, --help     cette aide
+
+Le changement n'est effectif qu'après redémarrage du serveur MCP.
+EOF
+}
+
+die_usage() {
+    usage >&2
+    exit 2
+}
+
+profile_count() {
+    case "$1" in
+        everyday) echo 21 ;;
+        support)  echo 46 ;;
+        full)     echo 66 ;;
+        *)        echo "?" ;;
+    esac
+}
+
+# Profil résolu du méta-repo : HUB_MCP_PROFILE dans .secrets, défaut everyday.
+meta_profile() {
+    local cur=""
+    if [ -f "$SECRETS_FILE" ]; then
+        cur="$(grep -E '^[[:space:]]*(export[[:space:]]+)?HUB_MCP_PROFILE=' "$SECRETS_FILE" 2>/dev/null | tail -1 \
+            | sed -E 's/^[[:space:]]*(export[[:space:]]+)?HUB_MCP_PROFILE=//' | tr -d "'\"" || true)"
+    fi
+    printf '%s' "$cur"
+}
+
+# Chemin de l'entrée MCP "hub" d'un opencode.json : "servers" (mcp.servers.hub)
+# ou "root" (mcp.hub). Critère = le NOM de l'entrée, jamais le contenu de la
+# commande. Codes de sortie : 0 = entrée trouvée (kind sur stdout) ·
+# 1 = JSON valide, pas d'entrée "hub" · 2 = JSON illisible.
+hub_entry_kind() {
+    python3 - "$1" <<'PYEOF'
+import json, sys
+try:
+    with open(sys.argv[1]) as f:
+        cfg = json.load(f)
+except Exception:
+    sys.exit(2)
+mcp = cfg.get("mcp")
+if not isinstance(mcp, dict):
+    sys.exit(1)
+servers = mcp.get("servers")
+if isinstance(servers, dict) and "hub" in servers:
+    print("servers")
+    sys.exit(0)
+if "hub" in mcp:
+    print("root")
+    sys.exit(0)
+sys.exit(1)
+PYEOF
+}
+
+# Valeur HUB_MCP_PROFILE d'une app : texte, "-" si non renseignée, "?" si JSON illisible.
+app_profile() {
+    python3 - "$1" <<'PYEOF'
+import json, sys
+try:
+    with open(sys.argv[1]) as f:
+        cfg = json.load(f)
+    mcp = cfg["mcp"]
+    servers = mcp.get("servers")
+    entry = servers["hub"] if isinstance(servers, dict) and "hub" in servers else mcp["hub"]
+    val = (entry.get("environment") or {}).get("HUB_MCP_PROFILE")
+    print(val if val else "-")
+except Exception:
+    print("?")
+PYEOF
+}
+
+# Écrit environment.HUB_MCP_PROFILE dans l'entrée "hub" d'un opencode.json.
+set_app_profile() {
+    python3 - "$1" "$2" <<'PYEOF'
+import json, sys
+path, profile = sys.argv[1], sys.argv[2]
+with open(path) as f:
+    cfg = json.load(f)
+mcp = cfg["mcp"]
+servers = mcp.get("servers")
+entry = servers["hub"] if isinstance(servers, dict) and "hub" in servers else mcp["hub"]
+entry.setdefault("environment", {})["HUB_MCP_PROFILE"] = profile
+with open(path, "w") as f:
+    json.dump(cfg, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+PYEOF
+}
+
+# ---------------------------------------------------------------- arguments
+PROFILE=""
+APPLY_APPS=0
+ASSUME_YES=0
+for arg in "$@"; do
+    case "$arg" in
+        --apps)    APPLY_APPS=1 ;;
+        --yes|-y)  ASSUME_YES=1 ;;
+        -h|--help) usage ; exit 0 ;;
+        -*)        echo "Option inconnue : $arg" >&2 ; die_usage ;;
+        *)
+            if [ -n "$PROFILE" ]; then
+                echo "Un seul profil attendu (reçu : '$PROFILE' et '$arg')" >&2
+                die_usage
+            fi
+            PROFILE="$arg" ;;
+    esac
+done
+
+if [ -n "$PROFILE" ]; then
+    case "$PROFILE" in
+        everyday|support|full) ;;
+        *)
+            echo "Profil inconnu : '$PROFILE' (valides : everyday, support, full)" >&2
+            die_usage ;;
+    esac
+fi
+if [ "$APPLY_APPS" = 1 ] && [ -z "$PROFILE" ]; then
+    echo "--apps requiert un profil." >&2
+    die_usage
+fi
+
+# ---------------------------------------------------------------- état
+if [ -z "$PROFILE" ]; then
+    cur="$(meta_profile)"
+    echo "=== Profil hub-mcp — méta-repo POULIDOR ==="
+    if [ -n "$cur" ] && ! printf '%s' "$cur" | grep -Eq '^(everyday|support|full)$'; then
+        echo "Méta-repo  : ⚠️  '$cur' (valeur invalide dans $SECRETS_FILE — le serveur refusera de démarrer)"
+    else
+        if [ -n "$cur" ]; then
+            cur="${cur:-everyday}"
+            source_label="$SECRETS_FILE"
+        else
+            cur="everyday"
+            source_label="défaut ($SECRETS_FILE absent)"
+        fi
+        echo "Méta-repo  : $cur ($(profile_count "$cur") tools)  [source : $source_label]"
+    fi
+    echo
+    echo "=== Apps détectées (entrée MCP \"hub\" dans APPS/*/opencode.json) ==="
+    printf '%-26s %-18s %s\n' "APP" "PROFIL" "FICHIER"
+    found=0
+    for f in "$APPS_DIR"/*/opencode.json; do
+        [ -f "$f" ] || continue
+        name="$(basename "$(dirname "$f")")"
+        rc=0
+        hub_entry_kind "$f" >/dev/null || rc=$?
+        if [ "$rc" = 0 ]; then
+            found=$((found + 1))
+            p="$(app_profile "$f")"
+            [ "$p" = "-" ] && p="everyday (défaut)"
+            printf '%-26s %-18s %s\n' "$name" "$p" "$f"
+        elif [ "$rc" = 2 ]; then
+            printf '%-26s %-18s %s\n' "$name" "⚠️ JSON illisible" "$f"
+        fi
+    done
+    if [ "$found" -eq 0 ]; then
+        echo "(aucune app hub-connectée détectée sous $APPS_DIR/)"
+    fi
+    exit 0
+fi
+
+# ---------------------------------------------------------------- bascule
+# Confirmation humaine obligatoire pour full (destructifs exposés),
+# sauf --yes (scripter). Jamais de bascule implicite.
+if [ "$PROFILE" = "full" ] && [ "$ASSUME_YES" != 1 ]; then
+    {
+        echo "⚠️  Profil FULL : les $(profile_count full) tools hub-mcp seront exposés, dont les 3"
+        echo "    réservés depuis 0.17.0 : hub_raw_call (appels API bruts),"
+        echo "    hub_backup_restore (restauration), hub_atelier_close_all (fermeture d'ateliers)."
+        printf 'Confirmer la bascule vers full ? [y/N] '
+    } >&2
+    read -r answer || answer=""
+    case "$answer" in
+        y|Y|yes|YES|oui|OUI) ;;
+        *) echo "Annulé — aucun changement." >&2 ; exit 1 ;;
+    esac
+fi
+
+# Méta-repo : écrit/remplace HUB_MCP_PROFILE dans .secrets (création si absent).
+if [ -f "$SECRETS_FILE" ]; then
+    tmp="$(mktemp "$SECRETS_FILE.tmp.XXXXXX")"
+    grep -Ev '^[[:space:]]*(export[[:space:]]+)?HUB_MCP_PROFILE=' "$SECRETS_FILE" > "$tmp" || true
+    mv "$tmp" "$SECRETS_FILE"
+else
+    : > "$SECRETS_FILE"
+    echo "Créé : $SECRETS_FILE (gitigné — jamais committé)."
+fi
+chmod 600 "$SECRETS_FILE"
+{
+    echo ""
+    echo "# Profil hub-mcp — bascule explicite via scripts/parc-mcp-profile"
+    echo "HUB_MCP_PROFILE=$PROFILE"
+} >> "$SECRETS_FILE"
+echo "✅ Méta-repo : HUB_MCP_PROFILE=$PROFILE ($(profile_count "$PROFILE") tools) écrit dans $SECRETS_FILE."
+
+# Extension optionnelle aux apps détectées.
+if [ "$APPLY_APPS" = 1 ]; then
+    echo
+    echo "=== Extension aux apps détectées (APPS/*/opencode.json) ==="
+    updated=0
+    skipped=0
+    for f in "$APPS_DIR"/*/opencode.json; do
+        [ -f "$f" ] || continue
+        name="$(basename "$(dirname "$f")")"
+        rc=0
+        hub_entry_kind "$f" >/dev/null || rc=$?
+        if [ "$rc" = 2 ]; then
+            printf '  ⏭  %-26s ignorée (JSON illisible, intervention manuelle requise)\n' "$name"
+            skipped=$((skipped + 1))
+            continue
+        fi
+        if [ "$rc" != 0 ]; then
+            printf '  ⏭  %-26s ignorée (pas d'"'"'entrée MCP "hub")\n' "$name"
+            skipped=$((skipped + 1))
+            continue
+        fi
+        set_app_profile "$f" "$PROFILE"
+        printf '  ✅ %-26s environment.HUB_MCP_PROFILE=%s\n' "$name" "$PROFILE"
+        updated=$((updated + 1))
+    done
+    echo "$updated app(s) mise(s) à jour, $skipped ignorée(s)."
+fi
+
+echo "ℹ️  Effectif après redémarrage du serveur MCP (relancer opencode / le process hub-mcp)."
+exit 0
