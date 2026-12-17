@@ -534,8 +534,9 @@ cp HUBapp_TEMPLATE_base/frontend/src/lib/queryClient.js APPS/<slug>/frontend/src
 #### D.3.1 — ⚠️ Bug auth legacy « onglet qui se referme au lancement » (à corriger par la migration)
 
 Les `AuthContext.jsx` antérieurs au template 2.11.2 portent un bug, manifeste à l'époque
-où les access tokens HUB duraient 30 min (défaut historique ; le TTL est depuis de
-480 min = 8 h en LAN, `ACCESS_TOKEN_EXPIRE_MINUTES=480`) : au clic sur
+où les access tokens HUB duraient 30 min (défaut historique ; le TTL est passé à
+480 min = 8 h en LAN, `ACCESS_TOKEN_EXPIRE_MINUTES=480`, puis 15 min depuis le
+17/12/2026 — chantier tokens courts) : au clic sur
 l'app dans le HUB, l'onglet s'ouvre puis **se referme aussitôt** — il faut recliquer pour
 que ça fonctionne.
 
