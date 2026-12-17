@@ -1,3 +1,24 @@
+## [0.105.0] - 17 décembre 2026
+
+### 🔐 Chantier tokens courts : pointeurs 3.137.0 / 0.34.3 / 2.42.1
+
+- **HUB_base 3.137.0** : access token parc **480 → 15 minutes** (fenêtre de
+  révocation ≤ 15 min ; M2M 60 min, OIDC 15 min et cookie session 8 h
+  intouchés) ; flux pendingCallback avec mint **dédié** access+refresh (le
+  refresh de session du dashboard n'est jamais transmis à une app) ;
+  invariant M2M > user×60 verrouillé par test.
+- **hubctl 0.34.3** : pra-restore résistant à l'expiration (re-login
+  transparent, retry unique, jamais d'écrasement d'un PRA en cours) ;
+  template `hubctl init` aligné sur 15 min ; fallback `expires_at` absent
+  durci (0.0 = re-login).
+- **HUBapp_TEMPLATE_base 2.42.1** : docs TTL 15 min (guide + skill
+  hub-notifications canonique ; les copies apps hériteront à leur vague).
+- Scripts flotte (locaux, gitignés) : re-login sur expiration/401 appliqué
+  in-situ (miroir pra_restore).
+- **Bascule effectuée en production locale** : `.env` à 15 + restart,
+  vérifié live (login 900 s, rotation, nouvelle paire).
+
+---
 ## [0.104.2] - 17 décembre 2026
 
 ### 🔗 Pointeur HUB_base 3.136.1 + doc limite marquage
