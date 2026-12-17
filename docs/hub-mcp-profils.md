@@ -56,3 +56,14 @@ commande `hub_mcp.server` en direct) :
   l'exposition accidentelle, pas une frontière de sécurité auditable — pour
   l'audit des refus, se référer aux logs opencode locaux et au plugin
   `.opencode/plugins/hub.ts` (rétrogradation allow → ask).
+
+## Limites du marquage en mode app
+
+Deux chemins Hub internes du socle partent aujourd'hui **sans marqueur** (pas
+d'entrée `mcp_request`, `origin` NULL côté HUB) : `hub_app_register`
+(`hub_client.register()`) et l'outil `hub_discover_services`
+(`discover_services()`). Le proxy `_ViaHeaderClient` n'intercepte que
+`call_hub_endpoint` ; ces méthodes socle n'exposent pas de paramètre
+`headers`. Fix de fond prévu (ticket C1-bis) : une ContextVar socle
+`HUB_VIA`, qui couvrira aussi le retry 401. Le mode standalone reste
+100 % marqué (tous ses appels passent par `call_hub_endpoint`).
