@@ -1,3 +1,12 @@
+## [0.106.2] - 17 décembre 2026
+
+### 🔗 Pointeur HUB_base (docs BACKUP.md)
+
+- HUB_base : corrections du tableau de verdicts du test de restaurabilité
+  (ligne `skipped`, exemple de sortie `vault status`, lecture du marker
+  avant bare-metal) — commit 0f33167.
+
+---
 ## [0.106.1] - 17 décembre 2026
 
 ### 🔗 Pointeurs post-run réel (fix image 17-alpine + docs)
