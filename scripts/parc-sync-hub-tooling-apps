@@ -1,0 +1,483 @@
+#!/usr/bin/env bash
+# parc-sync-hub-tooling-apps — interim de resync hub-mcp des apps (chantier 3).
+#
+# Contexte : les apps actives sous APPS/ embarquent des copies hub_mcp/ générées
+# par profiling (trou sécurité). hub-mcp 0.17.0 est publiée publiquement
+# (release poulidor-hub/hub-mcp avec wheels). Ce script resynchronise les copies
+# via la cible `make sync-hub-tooling` de chaque app, avec isolation git +
+# release patch scriptée, EN ATTENDANT la migration des apps vers le paquet
+# hub-mcp (retrait des copies + HUB_MCP_VERSION — cf. skill migrate-app-template).
+#
+# SANCTIONNÉ (controller 18/12/2026) : ce script pousse les `main` d'apps après
+# merge réussi — c'est le livrable de l'interim ; conforme release-on-main par
+# construction (bump patch + CHANGELOG avant push, merge --no-ff vérifié
+# is-ancestor) ; sans push, `pull --ff-only` des runs suivants mettrait l'app
+# en ÉCHEC permanent.
+#
+# Détection : APPS/*/ avec `hub_mcp/` ET cible `sync-hub-tooling` au Makefile.
+# Exclues d'office : trash/, APPS_archives/, worktrees .worktrees/, et les apps
+# à wrapper legacy (hub_mcp_portable) qui n'ont pas la cible sync (pas de
+# hardcode : l'exclusion découle de la détection).
+#
+# Par app (cycle release-on-main scripté) :
+#   1. parc-isolate feat/sync-hub-tooling-<slug> (depuis le répertoire de l'app :
+#      registre + worktree + branche, base origin/main de L'APP)
+#   2. make sync-hub-tooling avec HUB_MCP_SRC=$PARC_ROOT/hub-mcp/hub_mcp exporté
+#      (source 0.17.0 garantie depuis la profondeur du worktree) et
+#      HUB_STACK_DIR=<checkout principal de l'app> (partie plugin : copie
+#      self→self, no-op — le plugin hub.ts n'est pas modifié)
+#   3. bump patch VERSION (scripts/bump_version.py) + prépend CHANGELOG
+#      une-ligne (« sync hub-mcp 0.17.0 durci », format local) + --check
+#   4. commit (statut vérifié + allowlist des chemins) → merge sous lock local
+#      de l'app (.worktrees/_agents/.lock) → push origin main → cleanup
+#   5. registre : entrée passée à « merged » (historique conservé)
+#
+# Échec d'une app → listée au récap, les autres continuent. Récap final :
+# tableau app / version avant-après / statut.
+#
+# Ne touche PAS : hub_mcp_portable (apps à wrapper legacy), plugin hub.ts
+# (no-op self-first), trash/, archives. Ne rebuild pas les conteneurs (sync
+# code-only ; vérification live = étape controller).
+#
+# Usage :
+#   parc-sync-hub-tooling-apps [--dry-run] [--only <slug>]... [--skip <slug>]...
+# Env :
+#   PARC_ROOT  racine du parc (défaut ~/MyCOMPANY/HUB_stack/POULIDOR — le
+#              checkout PRINCIPAL : apps, hub-mcp et scripts y vivent)
+#
+# Reprise après run interrompu : un résidu de ce script (worktree ou entrée
+# active au registre pour feat/sync-hub-tooling-<slug>) est nettoyé
+# automatiquement avant re-isolation — ne PAS faire tourner deux instances du
+# script simultanément sur la même app.
+set -euo pipefail
+
+PARC_ROOT="${PARC_ROOT:-$HOME/MyCOMPANY/HUB_stack/POULIDOR}"
+APPS_DIR="$PARC_ROOT/APPS"
+ISOLATE="$PARC_ROOT/scripts/parc-isolate"
+HUB_MCP_SRC="$PARC_ROOT/hub-mcp/hub_mcp"
+DRY_RUN=0
+ONLY=()
+SKIP=()
+LOCK_DIR=".worktrees/_agents/.lock"
+LOCK_MAX_ATTEMPTS=10
+LOG="/tmp/opencode/parc-sync-hub-tooling-$(date +%Y%m%d-%H%M%S).log"
+# Chemins (préfixes top-level) qu'il est légitime de voir modifiés par le
+# sync + bump dans le worktree ; tout autre chemin → échec de l'app.
+ALLOWED_PREFIXES=("VERSION" "CHANGELOG.md" ".env.example" "frontend/" "backend/" "docs/" "hub_mcp/" ".opencode/plugins/")
+
+die()   { echo "❌ parc-sync-hub-tooling-apps: $*" >&2; exit 1; }
+info()  { echo "→ $*"; }
+ok()    { echo "✅ $*"; }
+
+usage() { awk 'NR>1 && /^set /{exit} NR>1{sub(/^# ?/,""); print}' "$0"; }
+
+command -v git >/dev/null    || die "git introuvable"
+command -v python3 >/dev/null || die "python3 introuvable"
+command -v make >/dev/null   || die "make introuvable"
+[ -d "$APPS_DIR" ]           || die "APPS introuvable : $APPS_DIR (PARC_ROOT ?)"
+[ -d "$HUB_MCP_SRC" ]        || die "hub-mcp introuvable : $HUB_MCP_SRC (submodule non initialisé ? PARC_ROOT ?)"
+[ -f "$PARC_ROOT/hub-mcp/pyproject.toml" ] || die "pyproject.toml introuvable : $PARC_ROOT/hub-mcp (source hub-mcp ?)"
+[ -f "$ISOLATE" ]            || die "parc-isolate introuvable : $ISOLATE"
+
+HUB_MCP_VERSION="$(grep -m1 '^version' "$PARC_ROOT/hub-mcp/pyproject.toml" | sed 's/.*"\(.*\)".*/\1/')"
+[ -n "$HUB_MCP_VERSION" ] || die "version hub-mcp illisible ($PARC_ROOT/hub-mcp/pyproject.toml)"
+
+# ── Flags ────────────────────────────────────────────────────────────────────
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --dry-run) DRY_RUN=1; shift ;;
+        --only)    [ -n "${2:-}" ] || die "--only <slug> requis"; ONLY+=("$2"); shift 2 ;;
+        --skip)    [ -n "${2:-}" ] || die "--skip <slug> requis"; SKIP+=("$2"); shift 2 ;;
+        -h|--help) usage; exit 0 ;;
+        *) die "option inconnue : $1 (--help)" ;;
+    esac
+done
+
+# ── Helpers ──────────────────────────────────────────────────────────────────
+french_date() {
+    local -a MOIS=("janvier" "février" "mars" "avril" "mai" "juin" "juillet" "août" "septembre" "octobre" "novembre" "décembre")
+    local mois_num
+    mois_num=$((10#$(date +%-m)))
+    echo "$(date +%-d) ${MOIS[mois_num - 1]} $(date +%Y)"
+}
+
+branch_of()       { printf 'feat/sync-hub-tooling-%s' "$1"; }
+worktree_of()     { printf '%s/.worktrees/_agents/feat-sync-hub-tooling-%s' "$1" "$2"; }
+
+# 0 si l'app est traitable (repo, branche main, pas de WIP tracké), sinon
+# raison d'échec/skip dans APP_SKIP_REASON.
+APP_SKIP_REASON=""
+app_precheck() {
+    local app_dir="$1"
+    APP_SKIP_REASON=""
+    [ "$(git -C "$app_dir" rev-parse --is-inside-work-tree 2>/dev/null)" = "true" ] \
+        || { APP_SKIP_REASON="pas un dépôt git"; return 1; }
+    local branch
+    branch="$(git -C "$app_dir" branch --show-current 2>/dev/null)" || branch=""
+    [ "$branch" = "main" ] || { APP_SKIP_REASON="branche '$branch' != main"; return 1; }
+    if git -C "$app_dir" check-ignore -q hub_mcp 2>/dev/null; then
+        APP_SKIP_REASON="hub_mcp/ gitigné (sync sans effet git)"; return 1
+    fi
+    local dirty
+    dirty="$(git -C "$app_dir" status --porcelain 2>/dev/null | grep -cv '^??' || true)"
+    [ "$dirty" -eq 0 ] || { APP_SKIP_REASON="WIP non commité ($dirty fichier(s) tracké(s))"; return 1; }
+    return 0
+}
+
+# Prépend une entrée CHANGELOG au format local : avant la première ligne
+# « ## [ », en conservant un éventuel header (« # Changelog… ») au-dessus.
+# Date du jour, au format de la dernière entrée (ISO ou français).
+prepend_changelog() {
+    local wt="$1" newver="$2" hubver="$3"
+    python3 - "$wt/CHANGELOG.md" "$newver" "$(french_date)" "$(date +%F)" "$hubver" <<'PYEOF'
+import re, sys
+path, newver, date_fr, date_iso, hubver = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
+c = open(path, encoding="utf-8").read()
+m = re.search(r'^##\s*\[[^\]]+\]\s*-\s*(.+?)\s*$', c, flags=re.M)
+date = date_fr
+if m and re.fullmatch(r'\d{4}-\d{2}-\d{2}', m.group(1)):
+    date = date_iso  # format ISO local (ex. doc-ia)
+entry = (
+    f"## [{newver}] - {date}\n\n"
+    f"### 🔗 sync hub-mcp {hubver} durci\n\n"
+    f"- `hub_mcp/` resynchronisé depuis hub-mcp {hubver} (release publique,\n"
+    "  durcissement profiles) via `make sync-hub-tooling` (`HUB_MCP_SRC`\n"
+    "  explicite). Bump patch de traçabilité — aucun changement applicatif.\n\n"
+)
+idx = m.start() if m else 0
+open(path, "w", encoding="utf-8").write(c[:idx] + entry + c[idx:])
+PYEOF
+}
+
+# Vérifie que les chemins modifiés dans le worktree restent dans l'allowlist
+# et que le plugin hub.ts n'a pas bougé. Écho des chemins inattendus sinon.
+verify_changed_paths() {
+    local wt="$1"
+    local bad=""
+    while IFS= read -r line; do
+        [ -n "$line" ] || continue
+        # "XY chemin" ; renames : "XY ancien -> nouveau"
+        IFS=$'\t' read -r -a paths <<< "$(printf '%s' "${line:3}" | sed 's/ -> /\t/')"
+        for p in "${paths[@]}"; do
+            local allowed=0
+            for pref in "${ALLOWED_PREFIXES[@]}"; do
+                [[ "$p" == "$pref" || "$p" == "$pref"* ]] && { allowed=1; break; }
+            done
+            [ "$allowed" -eq 1 ] || bad+="$p "
+        done
+    done < <(git -C "$wt" status --porcelain)
+    if [ -n "$(git -C "$wt" status --porcelain -- .opencode/plugins 2>/dev/null)" ]; then
+        echo "plugin .opencode/plugins modifié (attendu : no-op self-first)" >&2
+        return 1
+    fi
+    if [ -n "$bad" ]; then
+        echo "chemins hors allowlist : $bad" >&2
+        return 1
+    fi
+    return 0
+}
+
+lock_acquire() {  # $1 = répertoire de l'app (lock LOCAL à l'app)
+    local lock="$1/$LOCK_DIR" attempts=0
+    while ! mkdir "$lock" 2>/dev/null; do
+        if [ -d "$lock" ]; then
+            local age=$(( $(date +%s) - $(stat -c %Y "$lock") ))
+            [ "$age" -gt 60 ] && { info "lock stale (${age}s) → forçage"; rmdir "$lock" 2>/dev/null && continue; }
+        fi
+        attempts=$((attempts + 1))
+        [ "$attempts" -ge "$LOCK_MAX_ATTEMPTS" ] && return 1
+        sleep 1
+    done
+    return 0
+}
+
+registry_mark_merged() {  # $1 = répertoire de l'app, $2 = branche
+    local reg="$1/.worktrees/_agents/registry.json"
+    [ -f "$reg" ] || return 0
+    python3 - "$reg" "$2" <<'EOF'
+import json, sys
+reg, branch = sys.argv[1], sys.argv[2]
+try:
+    d = json.load(open(reg))
+except Exception:
+    sys.exit(0)
+for a in d.get("agents", []):
+    if a.get("branch") == branch and a.get("status") == "active":
+        a["status"] = "merged"
+json.dump(d, open(reg, "w"), indent=2, ensure_ascii=False)
+EOF
+}
+
+# Cleanup d'échec : worktree éventuellement dirty → remove --force d'abord
+# (parc-isolate cleanup fait un remove sans --force puis rm -rf, ce qui laisse
+# une registration git stale), puis parc-isolate --cleanup (registre).
+cleanup_failed_worktree() {  # $1 = app_dir, $2 = branche, $3 = wt
+    git -C "$1" worktree remove --force "$3" >>"$LOG" 2>&1 || true
+    git -C "$1" worktree prune >>"$LOG" 2>&1 || true
+    ( cd "$1" && bash "$ISOLATE" --cleanup "$2" ) >>"$LOG" 2>&1 || true
+}
+
+# ── Traitement d'une app ─────────────────────────────────────────────────────
+# Retour 0 = OK / DÉJÀ-À-JOUR ; 1 = échec ; 2 = skip (raison dans APP_SKIP_REASON).
+# Résultats : RES_VER_BEFORE, RES_VER_AFTER, RES_STATUS.
+process_app() {
+    local slug="$1"
+    local app_dir="$APPS_DIR/$slug"
+    local branch; branch="$(branch_of "$slug")"
+    local wt; wt="$(worktree_of "$app_dir" "$slug")"
+    RES_VER_BEFORE="$(cat "$app_dir/VERSION" 2>/dev/null || echo '?')"
+    RES_VER_AFTER="$RES_VER_BEFORE"
+    RES_STATUS=""
+
+    if ! app_precheck "$app_dir"; then
+        RES_STATUS="SKIP -- ${APP_SKIP_REASON}"
+        return 2
+    fi
+
+    # Reprise : résidu d'un run interrompu de CE script → nettoyage avant re-isolation.
+    if [ -e "$wt" ] || python3 - "$app_dir/.worktrees/_agents/registry.json" "$branch" <<'EOF' 2>/dev/null
+import json, sys
+try:
+    reg, branch = json.load(open(sys.argv[1])), sys.argv[2]
+    sys.exit(0 if any(a.get("branch") == branch and a.get("status") == "active" for a in reg.get("agents", [])) else 1)
+except Exception:
+    sys.exit(1)
+EOF
+    then
+        info "$slug : résidu détecté → parc-isolate --cleanup (reprise)"
+        cleanup_failed_worktree "$app_dir" "$branch" "$wt"
+    fi
+    # Défense : registration stale (worktree supprimé en rm -rf) → add refusé.
+    git -C "$app_dir" worktree prune >>"$LOG" 2>&1 || true
+
+    # 1. Isolation (registre + worktree + branche depuis origin/main de l'app)
+    if ! ( cd "$app_dir" && bash "$ISOLATE" "$branch" "chantier 3 interim : sync hub-mcp ${HUB_MCP_VERSION} durci" ) >>"$LOG" 2>&1; then
+        RES_STATUS="ÉCHEC — parc-isolate (voir $LOG)"
+        return 1
+    fi
+
+    # 2. Sync via make (HUB_MCP_SRC explicite = source publiée ; HUB_STACK_DIR =
+    #    checkout principal de l'app → copie plugin self→self, no-op)
+    if ! ( cd "$wt" && env HUB_MCP_SRC="$HUB_MCP_SRC" HUB_STACK_DIR="$app_dir" \
+            make --no-print-directory sync-hub-tooling ) >>"$LOG" 2>&1; then
+        RES_STATUS="ÉCHEC — make sync-hub-tooling (voir $LOG)"
+        cleanup_failed_worktree "$app_dir" "$branch" "$wt"
+        return 1
+    fi
+
+    # 3. Déjà à jour ? (sync sans effet git → rien à committer, pas de release)
+    if [ -z "$(git -C "$wt" status --porcelain)" ]; then
+        RES_STATUS="DÉJÀ-À-JOUR (hub_mcp = hub-mcp ${HUB_MCP_VERSION})"
+        ( cd "$app_dir" && bash "$ISOLATE" --cleanup "$branch" ) >>"$LOG" 2>&1 || true
+        return 0
+    fi
+    # 4. Garde-fous avant release : chemins attendus + plugin intact
+    if ! verify_changed_paths "$wt"; then
+        RES_STATUS="ÉCHEC — chemins inattendus dans le worktree (voir $LOG)"
+        cleanup_failed_worktree "$app_dir" "$branch" "$wt"
+        return 1
+    fi
+
+    # 5. Bump patch + CHANGELOG + --check (release-on-main scriptée)
+    if ! ( cd "$wt" && python3 scripts/bump_version.py patch ) >>"$LOG" 2>&1; then
+        RES_STATUS="ÉCHEC — bump_version.py patch (voir $LOG)"
+        cleanup_failed_worktree "$app_dir" "$branch" "$wt"
+        return 1
+    fi
+    RES_VER_AFTER="$(cat "$wt/VERSION" 2>/dev/null || echo '?')"
+    if ! prepend_changelog "$wt" "$RES_VER_AFTER" "$HUB_MCP_VERSION"; then
+        RES_STATUS="ÉCHEC — prepend CHANGELOG (voir $LOG)"
+        cleanup_failed_worktree "$app_dir" "$branch" "$wt"
+        return 1
+    fi
+    if ! ( cd "$wt" && python3 scripts/bump_version.py --check ) >>"$LOG" 2>&1; then
+        RES_STATUS="ÉCHEC — bump_version.py --check (voir $LOG)"
+        cleanup_failed_worktree "$app_dir" "$branch" "$wt"
+        return 1
+    fi
+
+    # 6. Commit (statut vérifié : tout staged via add -A, aucun reste unstaged)
+    if ! git -C "$wt" add -A; then
+        RES_STATUS="ÉCHEC — git add (voir $LOG)"
+        cleanup_failed_worktree "$app_dir" "$branch" "$wt"
+        return 1
+    fi
+    if ! git -C "$wt" diff --quiet; then
+        RES_STATUS="ÉCHEC — modifications non staged avant commit (voir $LOG)"
+        git -C "$wt" reset -q >>"$LOG" 2>&1 || true
+        cleanup_failed_worktree "$app_dir" "$branch" "$wt"
+        return 1
+    fi
+    if ! git -C "$wt" commit -q -m "chore(hub-mcp): sync copie ${HUB_MCP_VERSION} durci + bump ${RES_VER_AFTER} + changelog"; then
+        RES_STATUS="ÉCHEC — git commit (voir $LOG)"
+        cleanup_failed_worktree "$app_dir" "$branch" "$wt"
+        return 1
+    fi
+
+    # 7. Merge sérialisé sous lock LOCAL de l'app + push main
+    local has_origin=0
+    git -C "$app_dir" remote get-url origin >/dev/null 2>&1 && has_origin=1
+    local merge_msg="Merge ${branch} : sync hub-mcp ${HUB_MCP_VERSION} durci (release ${RES_VER_AFTER})"
+    local push_ko=0
+    if ! lock_acquire "$app_dir"; then
+        RES_STATUS="ÉCHEC — lock merge non acquis (${LOCK_MAX_ATTEMPTS} tentatives)"
+        cleanup_failed_worktree "$app_dir" "$branch" "$wt"
+        return 1
+    fi
+    merge_step_fail() {
+        RES_STATUS="ÉCHEC — $1 (voir $LOG)"
+        rmdir "$app_dir/$LOCK_DIR" 2>/dev/null || true
+        cleanup_failed_worktree "$app_dir" "$branch" "$wt"
+    }
+    if ! git -C "$app_dir" checkout -q main; then
+        merge_step_fail "checkout main"
+        return 1
+    fi
+    if [ "$has_origin" -eq 1 ]; then
+        if ! git -C "$app_dir" pull --ff-only -q origin main; then
+            merge_step_fail "pull --ff-only origin main"
+            return 1
+        fi
+    fi
+    if ! git -C "$app_dir" merge --no-ff -m "$merge_msg" "$branch"; then
+        git -C "$app_dir" merge --abort 2>/dev/null || true
+        merge_step_fail "merge main (conflit ?)"
+        return 1
+    fi
+    if ! git -C "$app_dir" merge-base --is-ancestor "$branch" main; then
+        merge_step_fail "merge non ancestral après merge"
+        return 1
+    fi
+    rmdir "$app_dir/$LOCK_DIR" 2>/dev/null || true
+    if [ "$has_origin" -eq 1 ]; then
+        if ! git -C "$app_dir" push -q origin main; then
+            push_ko=1
+        fi
+    fi
+    registry_mark_merged "$app_dir" "$branch"
+
+    # 8. Cleanup worktree + entrée registre active
+    cleanup_failed_worktree "$app_dir" "$branch" "$wt"
+
+    if [ "$push_ko" -eq 1 ]; then
+        RES_STATUS="PUSH-KO -- mergé en local ${RES_VER_BEFORE}->${RES_VER_AFTER}, push main à refaire"
+        return 1
+    fi
+    if [ "$has_origin" -eq 0 ]; then
+        RES_STATUS="OK (local) — pas d'origin : main local en avance, ${RES_VER_BEFORE}→${RES_VER_AFTER}"
+    else
+        RES_STATUS="OK"
+    fi
+    return 0
+}
+
+# ── Détection ────────────────────────────────────────────────────────────────
+declare -a APPS=()
+for d in "$APPS_DIR"/*/; do
+    slug="$(basename "$d")"
+    case "$slug" in trash|APPS_archives|.*|*.worktrees) continue ;; esac
+    [ -d "$d/hub_mcp" ]                      || continue
+    grep -q '^sync-hub-tooling:' "$d/Makefile" 2>/dev/null || continue
+    APPS+=("$slug")
+done
+[ "${#APPS[@]}" -gt 0 ] || die "aucune app détectée sous $APPS_DIR (hub_mcp/ + cible sync-hub-tooling)"
+
+# Filtrage --only / --skip
+if [ "${#ONLY[@]}" -gt 0 ]; then
+    for want in "${ONLY[@]}"; do
+        found=0
+        for slug in "${APPS[@]}"; do
+            if [ "$slug" = "$want" ]; then
+                found=1
+                break
+            fi
+        done
+        if [ "$found" -eq 0 ]; then
+            die "--only '$want' : slug non détecté (pas hub_mcp/ + cible sync)"
+        fi
+    done
+    declare -a FILTERED=()
+    for slug in "${APPS[@]}"; do
+        for want in "${ONLY[@]}"; do
+            if [ "$slug" = "$want" ]; then
+                FILTERED+=("$slug")
+                break
+            fi
+        done
+    done
+    APPS=("${FILTERED[@]}")
+fi
+for bad_slug in "${SKIP[@]}"; do
+    declare -a FILTERED2=()
+    for slug in "${APPS[@]}"; do
+        if [ "$slug" = "$bad_slug" ]; then
+            info "--skip : $bad_slug exclue"
+            continue
+        fi
+        FILTERED2+=("$slug")
+    done
+    APPS=("${FILTERED2[@]}")
+done
+[ "${#APPS[@]}" -gt 0 ] || die "plus aucune app après filtrage --only/--skip"
+
+mkdir -p /tmp/opencode
+
+# ── Récap ────────────────────────────────────────────────────────────────────
+declare -a ROWS=() FAILS=()
+recap_add() { ROWS+=("$1"); }
+
+header="$(printf '│ %-24s │ %-17s │ %s' "APP" "VERSION" "STATUT")"
+rule="$(printf '├%s┼%s┼%s┤' "$(printf '%.0s─' $(seq 1 26))" "$(printf '%.0s─' $(seq 1 19))" "$(printf '%.0s─' $(seq 1 66))")"
+
+echo "🚀 parc-sync-hub-tooling-apps — ${#APPS[@]} app(s) : ${APPS[*]}"
+echo "   source : hub-mcp ${HUB_MCP_VERSION} ($HUB_MCP_SRC)"
+if [ "$DRY_RUN" -eq 1 ]; then
+    echo "   mode   : DRY-RUN (aucune écriture)"
+fi
+echo "   log    : $LOG"
+
+for slug in "${APPS[@]}"; do
+    if [ "$DRY_RUN" -eq 1 ]; then
+        if app_precheck "$APPS_DIR/$slug"; then
+            ver="$(cat "$APPS_DIR/$slug/VERSION" 2>/dev/null || echo '?')"
+            newver="$(python3 - "$ver" <<'EOF'
+import sys
+m, n, p = sys.argv[1].split(".")
+print(f"{m}.{n}.{int(p)+1}")
+EOF
+)"
+            recap_add "$(printf '%-24s │ %-17s │ %s' "$slug" "$ver -> $newver" "PLAN : sync -> bump+CHANGELOG -> commit -> merge -> cleanup")"
+        else
+            recap_add "$(printf '%-24s │ %-17s │ %s' "$slug" "-" "SKIP -- ${APP_SKIP_REASON}")"
+        fi
+        continue
+    fi
+    RES_VER_BEFORE="?" RES_VER_AFTER="?" RES_STATUS=""
+    rc=0
+    if process_app "$slug"; then
+        recap_add "$(printf '%-24s │ %-17s │ %s' "$slug" "$RES_VER_BEFORE -> $RES_VER_AFTER" "$RES_STATUS")"
+    else
+        rc=$?
+        recap_add "$(printf '%-24s │ %-17s │ %s' "$slug" "$RES_VER_BEFORE -> $RES_VER_AFTER" "$RES_STATUS")"
+        if [ "$rc" -eq 1 ]; then
+            FAILS+=("$slug")
+        fi
+    fi
+done
+
+echo
+echo "═══ RÉCAP ═══"
+echo "$header"
+echo "$rule"
+for r in "${ROWS[@]}"; do echo "│ $r │"; done
+echo "$rule"
+if [ "$DRY_RUN" -eq 1 ]; then
+    echo "DRY-RUN terminé : plan ci-dessus, zéro écriture (aucun worktree/commit/merge)."
+else
+    if [ "${#FAILS[@]}" -gt 0 ]; then
+        echo "Terminé avec ${#FAILS[@]} échec(s) : ${FAILS[*]} — à retraiter (re-run --only)."
+        echo "Log complet : $LOG"
+        exit 1
+    fi
+    ok "Terminé : ${#APPS[@]} app(s) synchronisée(s) sur hub-mcp ${HUB_MCP_VERSION}. Log : $LOG"
+fi

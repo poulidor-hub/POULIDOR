@@ -250,7 +250,7 @@ Le Makefile de l'app a été initialisé par INITIALISE mais le template a de no
 Nouvelles cibles template à vérifier :
 - `sync-env` — allocation ports + synchro VERSION
 - `refresh-design-seed` — MAJ HUBCSS
-- `sync-hub-tooling` — MAJ hub_mcp + plugin
+- `sync-hub-tooling` — MAJ hub_mcp + plugin (interim : resync copie depuis hub-mcp publié, cf. F.3 ; la vague paquet la retire au profit de `hub-mcp-check` + `HUB_MCP_VERSION`)
 - `test-docker-cov` — tests avec couverture
 - `ssl` — génération certificats
 - `bump-patch / bump-minor / bump-major` — versionnement
@@ -768,11 +768,27 @@ mkdir -p APPS/<slug>/.opencode/plugins/
 cp HUBapp_TEMPLATE_base/.opencode/plugins/hub.ts APPS/<slug>/.opencode/plugins/hub.ts
 ```
 
-### F.3 — MCP Server
+### F.3 — MCP Server (paquet hub-mcp, plus de copie template)
+
+hub-mcp est **publié publiquement** (release `poulidor-hub/hub-mcp` avec wheels).
+La vague de migration vers le **paquet** ne copie plus rien : on RETIRE la copie
+`hub_mcp/` de l'app et on épingle la version dans `.env.example` (`HUB_MCP_VERSION`),
+consommation via le wrapper `mcp-hub.sh` v2 (opencode.json `mcp.hub` → `bash mcp-hub.sh`).
+**Pas de re-sync des copies** — la copie template n'est plus une source.
 
 ```bash
-# Synchroniser hub_mcp/ depuis le template :
-cp -r HUBapp_TEMPLATE_base/hub_mcp/ APPS/<slug>/hub_mcp/
+# Après bascule paquet (template 2.43.0+) :
+grep -E '^HUB_MCP_VERSION=' APPS/<slug>/.env.example   # ex. 0.17.0
+cd APPS/<slug> && make hub-mcp-check                    # venv + import vérifiés
+```
+
+**Interim (apps pas encore migrées, copie `hub_mcp/` toujours présente)** :
+resynchroniser la copie depuis la source publiée via le script du méta-repo
+(à ne PAS faire depuis le template — ne jamais recopier `HUBapp_TEMPLATE_base/hub_mcp/`) :
+
+```bash
+bash scripts/parc-sync-hub-tooling-apps --dry-run          # listing + plan
+bash scripts/parc-sync-hub-tooling-apps --only <slug>      # cycle complet par app
 ```
 
 **Vérification** : le MCP doit être importable :

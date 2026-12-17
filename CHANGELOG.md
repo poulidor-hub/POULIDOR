@@ -1,3 +1,25 @@
+## [0.107.0] - 18 décembre 2026
+
+### 🧰 Script interim de resync hub-mcp des apps (chantier 3)
+
+- **`scripts/parc-sync-hub-tooling-apps`** : resync des copies `hub_mcp/` des
+  apps sur la version publiée de hub-mcp (durcissement profiles) via la cible
+  `make sync-hub-tooling` de chaque app. Détection : `APPS/*/` avec `hub_mcp/`
+  + cible sync au Makefile (trash/, archives et apps à wrapper legacy sans
+  cible sync exclus d'office). Par app : worktree parc-isolate
+  (`feat/sync-hub-tooling-<slug>`) → sync avec `HUB_MCP_SRC` explicite (source
+  publiée garantie depuis la profondeur du worktree, partie plugin en no-op
+  self-first) → bump patch + ligne CHANGELOG → commit (allowlist de chemins) →
+  merge sous lock local de l'app → push → cleanup. Flags `--dry-run`
+  (listing + plan, zéro écriture), `--only <slug>`, `--skip <slug>` ; l'échec
+  d'une app est listé au récap sans bloquer les autres.
+- **skill `migrate-app-template`** : section MCP (F.3) réécrite vers la
+  consommation en **paquet** — retrait de la copie `hub_mcp/` + `HUB_MCP_VERSION`
+  épinglée dans `.env.example`, pas de re-sync de copies template ; la cible
+  `sync-hub-tooling` est documentée comme interim (cf. cible `hub-mcp-check`
+  du template 2.43.0).
+
+---
 ## [0.106.2] - 17 décembre 2026
 
 ### 🔗 Pointeur HUB_base (docs BACKUP.md)
