@@ -1,3 +1,21 @@
+## [0.104.0] - 17 décembre 2026
+
+### 🔒 Durcissement hub-mcp + traçabilité d'origine (chantier 1 sécurité)
+
+- Pointeurs sous-modules : **hub-mcp 0.17.0** (main) et **HUB_base 3.136.0** (main).
+- hub-mcp 0.17.0 (BREAKING) : `hub_raw_call`, `hub_backup_restore` et
+  `hub_atelier_close_all` deviennent **full-only** — le profil support perd ces 3
+  outils (support 49→46, everyday 21, full 66) ; bascule via `--profile full` ou
+  `HUB_MCP_PROFILE=full`. Marqueur `X-Hub-Via: hub-mcp` émis en mode app et standalone.
+- Plugin `.opencode/plugins/hub.ts` : `hub_atelier_close_all` et `hub_raw_call`
+  rétrogradés en « ask » par le hook de permission (défense en profondeur).
+- Nouveau script `scripts/parc-mcp-profile` : affichage et bascule explicite du
+  profil (persistance `.secrets`, confirmation pour `full`, option `--apps`).
+- Doc `docs/hub-mcp-profils.md` (profils, bascule, audit `origin`).
+- HUB_base 3.136.0 : colonne `audit_logs.origin` + entrées `mcp_request` pour toute
+  requête portant `X-Hub-Via` (migration 079), filtre/badge dans le portail audit.
+
+---
 ## [0.103.17] - 14 décembre 2026
 
 ### 🔧 Pointeur HUB_base 3.135.3 — détection TLS du portail + install sudo-safe
