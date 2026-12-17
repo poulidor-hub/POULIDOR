@@ -1,3 +1,15 @@
+## [0.104.2] - 17 décembre 2026
+
+### 🔗 Pointeur HUB_base 3.136.1 + doc limite marquage
+
+- **HUB_base 3.136.1** : entrée `mcp_request` produite même quand le handler
+  lève une exception (status 500, exception re-levée) — plus de crash
+  hub-mcp sans trace d'origine.
+- Doc `docs/hub-mcp-profils.md` : section « Limites du marquage en mode app »
+  (`register`/`discover_services` non marqués aujourd'hui ; fix de fond
+  ContextVar socle en C1-bis ; standalone 100 % marqué).
+
+---
 ## [0.104.1] - 17 décembre 2026
 
 ### 🔗 Pointeur template 2.42.0
