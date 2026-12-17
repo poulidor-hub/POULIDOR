@@ -1,3 +1,16 @@
+## [0.106.0] - 17 décembre 2026
+
+### 🔐 Pointeurs HUB_base 3.137.1 + hubctl 0.35.0 (test de restaurabilité)
+
+- **hubctl 0.35.0** : `hubctl vault verify` — test automatisé de
+  restaurabilité (déchiffrement snapshot + coffre, restore full + replay
+  data-only dans un PostgreSQL éphémère, jamais hub-db) + timer systemd
+  hebdo `hubctl-verify.timer` (dimanche 03:30, OnCalendar modifiable) ;
+  verdict `pass|fail|error|skipped` visible dans `hubctl vault status`.
+- **HUB_base 3.137.1** : docs du test de restaurabilité (BACKUP.md,
+  GUIDE_ADMIN).
+
+---
 ## [0.105.1] - 17 décembre 2026
 
 ### 🔗 Pointeur HUB_base (docs changelog)
