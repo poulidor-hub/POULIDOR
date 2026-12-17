@@ -1,3 +1,11 @@
+## [0.105.1] - 17 décembre 2026
+
+### 🔗 Pointeur HUB_base (docs changelog)
+
+- HUB_base : dédoublonnage des séparateurs `---` du CHANGELOG autour de
+  l'entrée 3.137.0 (docs only, commit 43a025b).
+
+---
 ## [0.105.0] - 17 décembre 2026
 
 ### 🔐 Chantier tokens courts : pointeurs 3.137.0 / 0.34.3 / 2.42.1
