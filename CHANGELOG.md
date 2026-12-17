@@ -1,3 +1,13 @@
+## [0.104.1] - 17 décembre 2026
+
+### 🔗 Pointeur template 2.42.0
+
+- **HUBapp_TEMPLATE_base 2.42.0** : sync hub-mcp 0.17.0 (3 profils, 3 outils
+  full-only, marqueur `X-Hub-Via`), re-stamp MIT des copies `hub_mcp/*.py`,
+  `sync-hub-tooling-check` tolérant aux en-têtes et strict sur le code,
+  plugin template durci (`hub_atelier_close_all`, `hub_raw_call` → ask).
+
+---
 ## [0.104.0] - 17 décembre 2026
 
 ### 🔒 Durcissement hub-mcp + traçabilité d'origine (chantier 1 sécurité)
