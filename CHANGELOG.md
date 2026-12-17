@@ -1,3 +1,15 @@
+## [0.106.1] - 17 décembre 2026
+
+### 🔗 Pointeurs post-run réel (fix image 17-alpine + docs)
+
+- **hubctl 0.35.1** : image du conteneur de vérification **postgres:17-alpine**
+  (le pgdump produit par hub-api est en format 1.16 — client 17 ; un
+  pg_restore 16 ne sait pas le lire). Premier run réel : **FAIL puis
+  remédiation → PASS** (2 régressions réelles détectées et corrigées :
+  snapshot_cron vide, dérive de format).
+- **HUB_base 3.137.1** : docs du test de restaurabilité (+ fixups).
+
+---
 ## [0.106.0] - 17 décembre 2026
 
 ### 🔐 Pointeurs HUB_base 3.137.1 + hubctl 0.35.0 (test de restaurabilité)
