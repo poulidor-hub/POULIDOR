@@ -8,6 +8,12 @@
 # release patch scriptée, EN ATTENDANT la migration des apps vers le paquet
 # hub-mcp (retrait des copies + HUB_MCP_VERSION — cf. skill migrate-app-template).
 #
+# SANCTIONNÉ (controller 18/12/2026) : ce script pousse les `main` d'apps après
+# merge réussi — c'est le livrable de l'interim ; conforme release-on-main par
+# construction (bump patch + CHANGELOG avant push, merge --no-ff vérifié
+# is-ancestor) ; sans push, `pull --ff-only` des runs suivants mettrait l'app
+# en ÉCHEC permanent.
+#
 # Détection : APPS/*/ avec `hub_mcp/` ET cible `sync-hub-tooling` au Makefile.
 # Exclues d'office : trash/, APPS_archives/, worktrees .worktrees/, et les apps
 # à wrapper legacy (hub_mcp_portable) qui n'ont pas la cible sync (pas de
@@ -122,10 +128,10 @@ app_precheck() {
 # « ## [ », en conservant un éventuel header (« # Changelog… ») au-dessus.
 # Date du jour, au format de la dernière entrée (ISO ou français).
 prepend_changelog() {
-    local wt="$1" newver="$2"
-    python3 - "$wt/CHANGELOG.md" "$newver" "$(french_date)" "$(date +%F)" <<'PYEOF'
+    local wt="$1" newver="$2" hubver="$3"
+    python3 - "$wt/CHANGELOG.md" "$newver" "$(french_date)" "$(date +%F)" "$hubver" <<'PYEOF'
 import re, sys
-path, newver, date_fr, date_iso = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+path, newver, date_fr, date_iso, hubver = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
 c = open(path, encoding="utf-8").read()
 m = re.search(r'^##\s*\[[^\]]+\]\s*-\s*(.+?)\s*$', c, flags=re.M)
 date = date_fr
@@ -133,8 +139,8 @@ if m and re.fullmatch(r'\d{4}-\d{2}-\d{2}', m.group(1)):
     date = date_iso  # format ISO local (ex. doc-ia)
 entry = (
     f"## [{newver}] - {date}\n\n"
-    "### 🔗 sync hub-mcp 0.17.0 durci\n\n"
-    "- `hub_mcp/` resynchronisé depuis hub-mcp 0.17.0 (release publique,\n"
+    f"### 🔗 sync hub-mcp {hubver} durci\n\n"
+    f"- `hub_mcp/` resynchronisé depuis hub-mcp {hubver} (release publique,\n"
     "  durcissement profiles) via `make sync-hub-tooling` (`HUB_MCP_SRC`\n"
     "  explicite). Bump patch de traçabilité — aucun changement applicatif.\n\n"
 )
@@ -279,7 +285,7 @@ EOF
         return 1
     fi
     RES_VER_AFTER="$(cat "$wt/VERSION" 2>/dev/null || echo '?')"
-    if ! prepend_changelog "$wt" "$RES_VER_AFTER"; then
+    if ! prepend_changelog "$wt" "$RES_VER_AFTER" "$HUB_MCP_VERSION"; then
         RES_STATUS="ÉCHEC — prepend CHANGELOG (voir $LOG)"
         cleanup_failed_worktree "$app_dir" "$branch" "$wt"
         return 1
