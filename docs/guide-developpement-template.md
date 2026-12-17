@@ -895,6 +895,7 @@ make lint-classes                 # Classes HUBCSS du frontend (aucune classe fa
 - **Audit socle P0/P1** (2.27.0-2.27.1) : fetch JWKS asynchrone (le Hub lent ne gèle plus l'event loop), backup/restore en streaming (RAM bornée), +36 tests.
 - **Backup ZIP en streaming disque** (2.25.0) : fin des OOM au-delà de ~150 Mo de données ; `mem_limit` api 512M → 1G, nginx `client_max_body_size` 50M → 1G.
 - **MCP hub off par défaut** (2.26.4) : le serveur MCP `hub` (~63 outils) est désactivé par défaut dans `opencode.json` ; bascule à la demande via les commandes opencode `/hub-on` / `/hub-off`.
+- **hub-mcp consommé comme paquet** (2.43.0, chantier C3) : plus aucune copie `hub_mcp/` dans le template ni les apps — `mcp-hub.sh` (entrée `mcp.hub` de `opencode.json`) installe le paquet depuis les releases publiques `poulidor-hub/hub-mcp` dans le venv partagé du parc (`~/.local/share/poulidor/hub-mcp/venv`, cache `~/.cache/poulidor/hub-mcp/`), épinglé par `HUB_MCP_VERSION` (`.env`, défaut `0.17.0`) ; offline après le premier download (`pip download` puis `pip install --no-index`), mismatch → réinstall idempotente, ensurepip absent → hint `apt install python3-venv`. Fin des cibles `sync-hub-tooling`/`-check` → **`make hub-mcp-check`**.
 - **HTTPS par défaut** (2.23.7 / 2.26.0) : `HTTPS_ENABLED=true` dans `.env.example` et Settings — génération auto des certificats au premier `make up` ; opt-out explicite `HTTPS_ENABLED=false`.
 - **Tests parallèles** (2.24.0) : `make test` en pytest-xdist (`-n auto`, variable `XDIST_WORKERS`) ; `make test-seq` pour le séquentiel (debug flaky).
 - **Ports dynamiques `POSTGRES_PORT`** (2.18.2) : le port PostgreSQL est alloué par le Hub (défaut `5432`) et propagé à l'API et au conteneur — idem `APP_SUBNET` pour le sous-réseau Docker.
@@ -981,8 +982,7 @@ make lint-classes                 # Classes HUBCSS du frontend (aucune classe fa
 | `make pull` | `git pull` sûr (stash auto → `--ff-only` → stash pop ; conflit = stash conservé) |
 | `make ai-index` | Régénère `AI_INDEX.md` |
 | `make update-ds` | Synchronise le seed HUBCSS (vendor, sha256 vérifiés — remplace l'ancienne `refresh-design-seed`) |
-| `make sync-hub-tooling` | Synchronise `hub_mcp/` + plugin OpenCode |
-| `make sync-hub-tooling-check` | Vérifie que la copie `hub_mcp` + plugin est synchro avec les sources (CI) |
+| `make hub-mcp-check` | Vérifie que le paquet `hub-mcp` installé (venv partagé) == `HUB_MCP_VERSION` épinglée (CI) |
 | `make init` | ⚠️ Déprécié — utiliser les scripts `INITIALISE` (cf. §2.2) |
 
 ---
