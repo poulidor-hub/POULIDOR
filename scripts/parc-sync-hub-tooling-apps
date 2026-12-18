@@ -33,7 +33,8 @@
 #   5. registre : entrée passée à « merged » (historique conservé)
 #
 # Échec d'une app → listée au récap, les autres continuent. Récap final :
-# tableau app / version avant-après / statut.
+# tableau app / version avant-après / statut, imprimé sur stdout ET appendé
+# au fichier log (le log ne garde sinon que les sous-process).
 #
 # Ne touche PAS : hub_mcp_portable (apps à wrapper legacy), plugin hub.ts
 # (no-op self-first), trash/, archives. Ne rebuild pas les conteneurs (sync
@@ -440,13 +441,24 @@ for slug in "${APPS[@]}"; do
     if [ "$DRY_RUN" -eq 1 ]; then
         if app_precheck "$APPS_DIR/$slug"; then
             ver="$(cat "$APPS_DIR/$slug/VERSION" 2>/dev/null || echo '?')"
+            # Guard : un VERSION malformé (X.Y, suffixe…) ne doit pas tuer le
+            # dry-run → dégradation propre (ligne version omise du plan, le
+            # reste du dry-run continue).
             newver="$(python3 - "$ver" <<'EOF'
 import sys
-m, n, p = sys.argv[1].split(".")
-print(f"{m}.{n}.{int(p)+1}")
+try:
+    m, n, p = (int(x) for x in sys.argv[1].split("."))
+except ValueError:
+    sys.exit(f"VERSION malformée : '{sys.argv[1]}' (attendu X.Y.Z)")
+print(f"{m}.{n}.{p+1}")
 EOF
-)"
-            recap_add "$(printf '%-24s │ %-17s │ %s' "$slug" "$ver -> $newver" "PLAN : sync -> bump+CHANGELOG -> commit -> merge -> cleanup")"
+)" || newver=""
+            if [ -n "$newver" ]; then
+                recap_add "$(printf '%-24s │ %-17s │ %s' "$slug" "$ver -> $newver" "PLAN : sync -> bump+CHANGELOG -> commit -> merge -> cleanup")"
+            else
+                echo "⚠️  $slug : VERSION malformée ('$ver') — bump non simulé, dry-run continue" >&2
+                recap_add "$(printf '%-24s │ %-17s │ %s' "$slug" "$ver" "PLAN : sync -> cleanup (VERSION malformée, bump non simulé)")"
+            fi
         else
             recap_add "$(printf '%-24s │ %-17s │ %s' "$slug" "-" "SKIP -- ${APP_SKIP_REASON}")"
         fi
@@ -466,11 +478,15 @@ EOF
 done
 
 echo
-echo "═══ RÉCAP ═══"
-echo "$header"
-echo "$rule"
-for r in "${ROWS[@]}"; do echo "│ $r │"; done
-echo "$rule"
+# Récap : stdout ET append au même log (sinon le log ne garde que les
+# sous-process et perd le tableau app/version/statut).
+{
+    echo "═══ RÉCAP ═══"
+    echo "$header"
+    echo "$rule"
+    for r in "${ROWS[@]}"; do echo "│ $r │"; done
+    echo "$rule"
+} | tee -a "$LOG"
 if [ "$DRY_RUN" -eq 1 ]; then
     echo "DRY-RUN terminé : plan ci-dessus, zéro écriture (aucun worktree/commit/merge)."
 else
