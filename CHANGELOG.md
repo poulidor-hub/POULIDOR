@@ -1,3 +1,20 @@
+## [0.107.9] - 18 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.139.0 — fiche app en onglets + fiabilisation temps réel
+
+- **HUB_base 3.139.0** (7 commits dont merge, branche
+  `fix/fiche-app-onglets-temps-reel`) : fiche app réorganisée en onglets
+  Aperçu / Configuration / Journaux (aucune réécriture automatique de la
+  zone éditable ; cockpit suspendu sur Configuration, logs en lazy),
+  modale de suivi de job sans réécriture DOM quand cachée, carte « Plan
+  en attente » retirée dès la décision + centre rechargé au verdict de
+  tout job (pont `withCenterFinishBridge`), ré-attachement du suivi à
+  tout job actif (`pickReattachCandidate`), badge offline des groupes
+  recalculé même sans carte individuelle. 3 nouveaux harnais front +
+  suite 18 fichiers verte ; smoke navigateur 14/14.
+
+---
+
 
 ## [0.107.8] - 18 décembre 2026
 
