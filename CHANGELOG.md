@@ -1,3 +1,13 @@
+## [0.107.7] - 18 décembre 2026
+
+### 🔗 Pointeur HUBsocle 2.48.3
+
+- **HUBsocle 2.48.3** : bumps crypto Rust — zip 9.10.0 (3 CVE dont une critical),
+  jsonwebtoken 10.4.0 (bypass d'autorisation potentiel), rsa 0.10 (Marvin attack).
+  12 alertes dependabot traitées ; `make rust-check` vert (adaptations API
+  `file_names()`, FromRow manuels, tests rand 0.10). Pointeur :
+  e265f799663e6ed52d890a8d7df1cb96b0fd555f.
+
 ## [0.107.6] - 18 décembre 2026
 
 ### 🔗 Pointeur HUBsocle 2.48.2
