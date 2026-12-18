@@ -1,3 +1,13 @@
+## [0.107.1] - 18 décembre 2026
+
+### 🔗 Pointeur template 2.43.0 (hub-mcp consommé comme paquet)
+
+- **HUBapp_TEMPLATE_base 2.43.0** : `mcp-hub.sh` v2 (venv partagé parc, cache
+  local, `HUB_MCP_VERSION` épinglée, offline après premier download),
+  retrait des copies `hub_mcp/` (fin du re-stamp MIT), `hub-mcp-check`,
+  bascule `opencode.json`.
+
+---
 ## [0.107.0] - 18 décembre 2026
 
 ### 🧰 Script interim de resync hub-mcp des apps (chantier 3)
