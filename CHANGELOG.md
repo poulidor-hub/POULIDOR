@@ -1,3 +1,13 @@
+## [0.107.6] - 18 décembre 2026
+
+### 🔗 Pointeur HUBsocle 2.48.2
+
+- **HUBsocle 2.48.2** : `useApiMutation` envoie un `FormData` tel quel (multipart,
+  boundary généré par le navigateur) au lieu de le sérialiser en JSON — les uploads
+  de fichiers via le hook socle renvoyaient 422 « field required » sur les endpoints
+  FastAPI en `File(...)`. Dérivés 2.48.2 synchronisés (package.json front, badges
+  README). Pointeur : d3b56c93ba69645258545c140b0166d6a600a387.
+
 ## [0.107.5] - 19 décembre 2026
 
 ### 🔗 Pointeurs vague hygiène (C1/C2/C3/C4-bis soldés)
