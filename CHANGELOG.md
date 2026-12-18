@@ -1,3 +1,19 @@
+## [0.107.5] - 19 décembre 2026
+
+### 🔗 Pointeurs vague hygiène (C1/C2/C3/C4-bis soldés)
+
+- **hub-mcp 0.17.1** : hygiène source (VIA_HEADER figé, signature `headers`
+  explicite, pin `mcp>=1,<2`) — release publique avec wheels.
+- **HUB_base 3.137.2** : checksum `pg_dump` dans le manifest snapshot
+  (consommé par `hubctl vault verify` 0.35.4), fragment `#` du callback SSO
+  corrigé (auth-navigation + openApp), CHANGELOG dédoublonné.
+- **HUBapp_TEMPLATE_base 2.43.1** : hygiène en-têtes wrapper/plugin + pin
+  `HUB_MCP_VERSION=0.17.1` + CHANGELOG 2.43.1 (paquet).
+- **hubctl 0.35.4** : `vault verify` lit et vérifie `checksums.pg_dump` du
+  manifest (mismatch → fail, absent → skipped).
+- Scripts flotte : re-login sur expiration (locaux, gitignés).
+
+---
 ## [0.107.3] - 18 décembre 2026
 
 ### 🔗 Pointeur hubctl 0.35.2 (PRA — credentials admin)
