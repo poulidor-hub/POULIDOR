@@ -1,3 +1,12 @@
+## [0.107.3] - 18 décembre 2026
+
+### 🔗 Pointeur hubctl 0.35.2 (PRA — credentials admin)
+
+- **hubctl 0.35.2** : `pra-restore` lit le mot de passe admin dans le `.env`
+  restauré du kit et l'affiche à l'opérateur (plus de prompt) ; override
+  `ADMIN_PASSWORD` conservé pour le scripting ; PRA-README du kit à jour.
+
+---
 ## [0.107.2] - 18 décembre 2026
 
 ### 📝 Docs guide (paquet hub-mcp)
