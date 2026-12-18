@@ -1,3 +1,20 @@
+
+## [0.107.8] - 18 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.138.0 — plans d'approbation visibles et ré-ouvrables
+
+- **HUB_base 3.138.0** (11 commits, `feat/plan-approbation-updates`) :
+  notification d'attente d'approbation à tous les admins (UserMessage + SSE,
+  drapeau dédié `approval_notified`, migration 080), carte « Plan en
+  attente d'approbation » + historique des refusés dans le centre de mises
+  à jour, modale de plan ré-ouvrable par tout admin (Fermer, 409 →
+  fermeture + refresh), marquage `refused`/`awaiting_since` dérivé du
+  miroir (contrat hubctl : marqueur d'expiration « expiré après 24 h »),
+  suivi silencieux ré-attaché au chargement (cap 2 h levé pendant
+  l'attente, fenêtre ré-armée à la reprise d'exécution).
+
+---
+
 ## [0.107.7] - 18 décembre 2026
 
 ### 🔗 Pointeur HUBsocle 2.48.3
