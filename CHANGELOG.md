@@ -1,3 +1,11 @@
+## [0.107.2] - 18 décembre 2026
+
+### 📝 Docs guide (paquet hub-mcp)
+
+- guide-developpement-template.md (méta) : section MCP alignée sur la
+  consommation paquet (mcp-hub.sh v2, HUB_MCP_VERSION).
+
+---
 ## [0.107.1] - 18 décembre 2026
 
 ### 🔗 Pointeur template 2.43.0 (hub-mcp consommé comme paquet)
