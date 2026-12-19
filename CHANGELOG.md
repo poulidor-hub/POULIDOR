@@ -1,3 +1,20 @@
+## [0.107.15] - 19 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.142.0 — écart de socle (vue santé) + action make build
+
+- **HUB_base 3.142.0** (8 commits dont merge, branche
+  `feat/socle-indicator-build-action`) : chip socle dans le footer des
+  vignettes santé (« Socle 2.48.1 → 2.50.0 » ambré si l'app est en retard
+  sur le socle du serveur — référence `/code/hubsocle/VERSION` via le
+  montage ro, version app lue dans `APP_SOCLE_VERSION` du `.env`, caches
+  TTL) ; opération `build` async dans le dispatch atelier (make build sans
+  `up -d`, SSE `workshop_op_changed`, `POST /api/apps/{slug}/build`, 409)
+  — l'action qui aligne une app sur le socle serveur ; module
+  `socle-model.js` + tests mjs ; échappement `escapeAttr` + regex semver
+  resserré (review).
+- Tests : 2836 pass backend, 22/22 front. Cycle Docker complet et contrôle
+  visuel différés au déploiement post-merge (Hub de prod sur la station).
+
 ## [0.107.14] - 19 décembre 2026
 
 ### 📝 Pointeur HUBapp_TEMPLATE_base 2.44.2 — correction d'audit-trail CHANGELOG
