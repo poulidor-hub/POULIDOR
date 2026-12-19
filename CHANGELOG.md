@@ -1,3 +1,16 @@
+## [0.107.14] - 19 décembre 2026
+
+### 📝 Pointeur HUBapp_TEMPLATE_base 2.44.2 — correction d'audit-trail CHANGELOG
+
+- **HUBapp_TEMPLATE_base 2.44.2** (branche `fix/changelog-audit-trail`,
+  commit de suivi à la review) : l'entrée [2.44.1] attribuait « 36 → 16
+  alertes par la seule régénération » du lock — inexact, la resynchronisation
+  ne modifie aucune version vulnérable (métadonnées racine + entrée socle) ;
+  les 30 alertes Dependabot ont été soldées par `vite ^6.4.6` + `npm audit
+  fix`. Entrée corrigée in situ, conseil de propagation affiné (`npm update`
+  / `npm audit fix` plutôt que `npm install` nu pour les apps existantes).
+- Vérifié : API GitHub Dependabot `state=open` = 0 alerte (0 dismissed).
+
 ## [0.107.13] - 19 décembre 2026
 
 ### 🔒 Pointeur HUBapp_TEMPLATE_base 2.44.1 — fix 36 vulnérabilités Dependabot (npm)
