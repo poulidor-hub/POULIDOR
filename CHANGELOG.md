@@ -1,3 +1,26 @@
+## [0.107.12] - 19 décembre 2026
+
+### ⚡ Pointeurs HUBsocle 2.50.0 + HUBapp_TEMPLATE_base 2.44.0 — temps réel interne des apps fines
+
+- **HUBsocle 2.50.0** (7 commits dont merge, branche `feat/temps-reel-socle`) :
+  couche temps réel interne des apps fines — `emit_event` + endpoint SSE
+  interne `/api/events/stream` (Python ET Rust, mêmes format et auth),
+  hook front `useLiveEvents` (événement → invalidation TanStack, recovery
+  token-aware), nginx `/api/events/` SSE-safe (image web), 530 pytest +
+  rust-check vert + nginx -t. Plan : `docs/superpowers/plans/`.
+- **HUBapp_TEMPLATE_base 2.44.0** (5 commits dont merge, branche
+  `feat/temps-reel-template`) : nginx `/api/events/` (HTTP+HTTPS, proxy_pass
+  sans URI), skill nouveau `realtime-live-events` (copié dans chaque nouvelle
+  app), convention ancrée dans `frontend-crud-page`, `verify-feature` (Step F
+  realtime + DoD 6), `docs/DATA_FETCHING.md`, instructions frontend/backend,
+  `HUB_MESSAGES.md` (cross-ref flux Hub ≠ flux interne).
+- **Skills méta** : `migrate-app-template` F.1 (15 skills réels, nouveau skill
+  en « skills critiques »), `create-hub-app` Phase E (check convention temps
+  réel).
+- Le temps réel est désormais end-to-end Hub (HUB_base 3.141.0, cf. 0.107.11)
+  ↔ socle ↔ apps générées : toute donnée qui change côté serveur = 1
+  `emit_event` + 1 mapping `useLiveEvents` + 1 test.
+
 ## [0.107.11] - 19 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.141.0 — temps réel complet (SSE étendu + bus HubEvents)
