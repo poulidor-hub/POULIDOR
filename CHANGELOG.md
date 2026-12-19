@@ -1,3 +1,21 @@
+## [0.107.10] - 19 décembre 2026
+
+### ⚡ Pointeurs HUB_base 3.140.0 + HUBsocle 2.49.0 — vue dépendances utile
+
+- **HUB_base 3.140.0** (branche `feat/deps-fraicheur-recherche`) : vue
+  Dépendances inter-apps refondue — recherche à badges « Trouvé dans »
+  (exclusion par champ, invariant multi-champs, compteur), fraîcheur
+  honnête 4 états partout (Jamais signalé = neutre, distinct du Périmé),
+  parse UTC des timestamps naïfs, refetch à l'ouverture de l'onglet.
+- **HUBsocle 2.49.0** (branche `feat/auto-report-sync`) : auto-report de
+  fraîcheur — tout appel M2M réussi vers une dépendance déclarée met à
+  jour `last_sync_at` (3 chemins : synchrone, outbox livré, transfert de
+  fichiers ; throttle 30 min, fire-and-forget, garde atelier `-ws`) ;
+  `report_sync` force le token M2M (le piggyback utilisateur provoquait
+  des 403 silencieux). 523 tests verts.
+
+---
+
 ## [0.107.9] - 18 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.139.0 — fiche app en onglets + fiabilisation temps réel
