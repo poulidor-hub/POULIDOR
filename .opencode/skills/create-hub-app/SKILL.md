@@ -265,8 +265,11 @@ Rappeler au développeur ces conventions **obligatoires** du template. Sources d
 | SSE `?token=JWT` | Obligatoire — `EventSource` ne supporte pas les headers HTTP | `frontend/src/context/AuthContext.jsx` |
 | Refresh proactif | 2 min avant expiration (`expiresIn - 120`, TTL 15 min) | `frontend/src/context/AuthContext.jsx` |
 | `ExpiredSignatureError` | Jamais avalé dans `hub_auth` (re-raise) | `backend/hub_auth.py` |
+| Convention temps réel | Toute donnée qui change côté serveur = 1 `emit_event` + 1 mapping `useLiveEvents` + 1 test — check à chaque feature | Skill `realtime-live-events` de l'app |
 
 **Migrations SQL** : convention `NNN_description.sql`, exécutées par le runner dans `backend/database.py` (enregistre le préfixe dans `schema_migrations`, savepoint par statement). Documentation : `.github/instructions/migrations-sql.instructions.md`.
+
+**Temps réel** : à chaque feature, vérifier la convention temps réel du socle — chaque donnée qui change côté serveur a son `emit_event` backend, sa ligne de mapping `useLiveEvents` (mémoïisée `useMemo`) et son test d'événement. Procédure complète : skill `realtime-live-events` de l'app (copié par la Phase F.1 de `migrate-app-template`).
 
 ## Phase F — Transition vers l'intégration métier
 
