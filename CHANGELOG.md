@@ -1,3 +1,19 @@
+## [0.107.11] - 19 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.141.0 — temps réel complet (SSE étendu + bus HubEvents)
+
+- **HUB_base 3.141.0** (10 commits dont merge, branche
+  `feat/temps-reel-hub`) : contrat SSE complété — 9 nouveaux événements
+  (jobs d'update avec verdicts instantanés, workshop, routage, fraîcheur
+  des dépendances, groupes, scan manifest, VPN, progression des snapshots,
+  audit), dispatch front via le bus pub/sub HubEvents (dormant jusqu'ici),
+  polls remplacés par des abonnements à fallback conditionné (routage 5 s,
+  workshop 2 s×20 min, scan 2 s, snapshots 2 s ; jobs 5 s → secours 15 s),
+  consommation de `m2m_heal`, garde socket-proxy immunisé aux commentaires
+  du compose. Suites : 21 harnais front verts, **2820 tests hub verts**.
+
+---
+
 ## [0.107.10] - 19 décembre 2026
 
 ### ⚡ Pointeurs HUB_base 3.140.0 + HUBsocle 2.49.0 — vue dépendances utile
