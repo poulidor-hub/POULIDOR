@@ -1,3 +1,12 @@
+## [0.107.16] - 19 décembre 2026
+
+### ⚡ Pointeur template 2.44.3 + doc TTL token 15 min
+- Pointeur **HUBapp_TEMPLATE_base 2.44.3** — nouvelle doc `docs/HUB_RECOGNITION.md`
+  (mécanismes de reconnaissance Hub : `hub-app.yaml`, `depends.yaml`, register,
+  VERSION/update) + entrée README.
+- Merge `feat/c2-docs-15min` : TTL de l'access token porté à 15 min dans
+  `docs/guide-developpement-template.md` (chantier tokens courts C2).
+
 ## [0.107.15] - 19 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.142.0 — écart de socle (vue santé) + action make build
