@@ -1,3 +1,23 @@
+## [0.107.13] - 19 décembre 2026
+
+### 🔒 Pointeur HUBapp_TEMPLATE_base 2.44.1 — fix 36 vulnérabilités Dependabot (npm)
+
+- **HUBapp_TEMPLATE_base 2.44.1** (5 commits dont merge, branche
+  `feat/fix-dependabot-security`) : `frontend/package-lock.json` régénéré
+  (stale depuis template 2.35.2), `vite` ^5.0.0 → ^6.4.6 (CVE-2026-140097,
+  critical — aucun fix en 5.x, entraîne `esbuild` 0.25.12), `seroval` 1.6.12
+  (critical 9.8, seule vulnérabilité runtime, via `@tanstack/router-core`),
+  transitives bumped par `npm audit fix` sans override ni exception
+  (`cross-spawn` 7.1.2, `postcss`, `nanoid`, `browserslist`, `source-map-js`,
+  `zod`, `minimatch` 11.x, `semver`, `@babel/core`,
+  `baseline-browser-mapping`). Vérifié : `npm audit` 0 vulnérabilité (prod
+  et dev), build vite 6, eslint, smoke import, `docker build`
+  Dockerfile.frontend (node:20-alpine).
+- Propagation : les nouvelles apps naissent avec le lock corrigé
+  (`create_app.sh`) ; les apps existantes régénèrent leur lock au prochain
+  `npm install` + migration template (`migrate-app-template`) — à lancer
+  ensuite.
+
 ## [0.107.12] - 19 décembre 2026
 
 ### ⚡ Pointeurs HUBsocle 2.50.0 + HUBapp_TEMPLATE_base 2.44.0 — temps réel interne des apps fines
