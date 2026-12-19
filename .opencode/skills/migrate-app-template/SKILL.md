@@ -52,7 +52,7 @@ Les résultats se classent en 4 catégories :
 Ce sont les fichiers que le template possède mais que l'app n'a pas (généralement parce qu'ils ont été supprimés par `INITIALISE --clean`, ou ajoutés dans une version plus récente du template).
 
 **Critiques** (bloquent le fonctionnement) :
-- `.opencode/skills/` — skills applicatifs (13 skills, dont `verify-feature`)
+- `.opencode/skills/` — skills applicatifs (15 skills, dont `verify-feature`)
 - `hub_mcp/` — serveur MCP
 - `scripts/` — `bump_version.py`, hooks git
 
@@ -744,7 +744,7 @@ curl -sI http://localhost:<FRONTEND_PORT>/assets/ | grep -i cache
 
 ### F.1 — Skills applicatifs (.opencode/skills/)
 
-Copier les skills manquants depuis le template. Les 13 skills du template :
+Copier les skills manquants depuis le template. Les 15 skills du template :
 
 ```bash
 # Lister ceux déjà présents :
@@ -759,6 +759,7 @@ Skills critiques (toujours copier) :
 - `deploy-troubleshoot` — diagnostic déploiement
 - `hub-m2m-communication` — M2M discovery
 - `hub-notifications` — notifications SSE
+- `realtime-live-events` — temps réel SSE interne (`emit_event` + `useLiveEvents`)
 - `release-sync` — cohérence VERSION
 
 ### F.2 — Plugin OpenCode
