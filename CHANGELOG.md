@@ -1,3 +1,10 @@
+## [0.107.25] - 20 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.145.3 — fix crash menu admin
+- Pointeur **HUB_base 3.145.3** : correctif du crash « page unresponsive »
+  sur #admin/apps — MutationObserver auto-réactif du split remplacé par des
+  appels explicites de synchronisation.
+
 ## [0.107.24] - 20 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.145.2 — purge CSS mini-monitor
