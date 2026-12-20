@@ -1,3 +1,10 @@
+## [0.107.23] - 20 décembre 2026
+
+### ⚡ Skill agent-isolation-git : garde anti-merge vide (étape 4)
+- Le merge `origin/<branche>` est refusé si le tip local de la branche
+  n'y est pas (commit non pushé = merge vide sans contenu) — suite des
+  incidents HUB_base 3.144.0/3.145.0. Piège + red flag documentés.
+
 ## [0.107.22] - 20 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.145.1 — contenu effectif du split 30/70
