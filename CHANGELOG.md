@@ -1,3 +1,11 @@
+## [0.107.21] - 20 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.145.0 — Applications en split 30/70 + fiche enrichie
+- Pointeur **HUB_base 3.145.0** : vue Applications en maître-détail 30/70,
+  fiche enrichie (état conteneur réel, image/ports, dépendances, sauvegarde,
+  OIDC, atelier, dernier déploiement), journaux réparés (contrat lines en
+  liste), Configuration en sections cartées + Enregistrer sticky.
+
 ## [0.107.20] - 20 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.144.1 — pagination effective du tableau dépendances
