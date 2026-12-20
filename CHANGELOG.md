@@ -1,3 +1,10 @@
+## [0.107.22] - 20 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.145.1 — contenu effectif du split 30/70
+- Pointeur **HUB_base 3.145.1** : le contenu annoncé en 3.145.0 (branche non
+  repoussée avant merge) est récupéré et servi — split 30/70, fiche enrichie,
+  journaux réparés, config cartée.
+
 ## [0.107.21] - 20 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.145.0 — Applications en split 30/70 + fiche enrichie
