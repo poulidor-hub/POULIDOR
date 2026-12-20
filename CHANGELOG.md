@@ -1,3 +1,10 @@
+## [0.107.20] - 20 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.144.1 — pagination effective du tableau dépendances
+- Pointeur **HUB_base 3.144.1** : le contenu pagination annoncé en 3.144.0
+  (commit non repoussé avant merge) est récupéré et servi — 10 lignes/page,
+  fenêtre ‹ 1 … 4 5 6 … N ›, reset page 1 sur filtre.
+
 ## [0.107.19] - 20 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.144.0 — pagination du tableau des dépendances
