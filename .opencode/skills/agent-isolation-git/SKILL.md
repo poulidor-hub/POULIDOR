@@ -139,6 +139,16 @@ set -e -o pipefail   # un échec de push/merge ne doit JAMAIS passer inaperçu :
                      # registre marqué « merged » sans merge réel.
 agent_lock_acquire
 git fetch origin && git checkout main && git pull origin main
+# GARDE anti-« merge vide » : origin/<BRANCHE> doit contenir le tip local de
+# la branche. Un commit resté local (branche non repoussée après commit) rend
+# le merge « already up to date » SANS le contenu — releases mensongères
+# (incidents HUB_base 3.144.0/3.145.0 du 20/12/2026).
+if ! git merge-base --is-ancestor "$BRANCHE" "origin/$BRANCHE"; then
+    echo "❌ origin/$BRANCHE est en retard sur la branche locale — le merge serait vide."
+    echo "   Pousse la branche puis reprends l'étape 4 : git push origin $BRANCHE"
+    agent_lock_release
+    exit 1
+fi
 git merge "origin/$BRANCHE" --no-ff
 # Conflit ? Résoudre, git add, git commit. Si impossible : git merge --abort && agent_lock_release && abort.
 # Invoquer release-on-main (bump version + changelog) — skill dédié obligatoire.
@@ -163,8 +173,9 @@ agent_lock_release
 | Créer le worktree **avant** le registre | Pas de détection de collision | Étape 1 (registre) AVANT étape 2 (worktree) |
 | Nettoyer le worktree sans retirer l'entrée registre | Entrée fantôme = fausse collision | Étape 5 systématique après étape 4 |
 | Ignorer un lock stale | Bloque tous les agents | Le forcer après 60s est obligatoire (helper ci-dessus) |
+| Committer sur la branche sans la repousser, puis merger `origin/<branche>` | Merge « already up to date » **sans le contenu** → release mensongère (incidents HUB_base 3.144.0 & 3.145.0 du 20/12/2026) | Garde étape 4 : `git merge-base --is-ancestor "$BRANCHE" "origin/$BRANCHE"` avant tout merge — sinon push la branche et reprendre |
 
-**Red_flags (STOP)** : "Pas besoin de worktree, c'est petit" · "Je merge sans lock, plus rapide" · "Le registre, je l'ignore" · "Lock stale, j'attends". → Revenir à l'étape concernée, ordre strict.
+**Red_flags (STOP)** : "Pas besoin de worktree, c'est petit" · "Je merge sans lock, plus rapide" · "Le registre, je l'ignore" · "Lock stale, j'attends" · "Je merge `origin/<branche>` sans vérifier que mon tip local y est". → Revenir à l'étape concernée, ordre strict.
 
 ## Non géré (v1)
 
