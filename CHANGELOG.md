@@ -10,6 +10,14 @@
   sur la chaîne outils d'apps (pilotage inter-apps) : les écritures
   réussissaient côté cible mais remontaient en échec à l'agent.
 
+## [0.107.17] - 20 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.143.0 — vue dépendances 2 colonnes + graphe « schéma d'archi »
+- Pointeur **HUB_base 3.143.0** : vue Dépendances en 2 colonnes (graphe
+  compact 38% à gauche, recherche + badges + tableau 62% à droite, repli
+  < 1200px) et graphe restylé « schéma d'archi » (couloirs bandés, pills,
+  arêtes orthogonales à coins arrondis) — zéro animation, harnais étendu.
+
 ## [0.107.16] - 19 décembre 2026
 
 ### ⚡ Pointeur template 2.44.3 + doc TTL token 15 min
