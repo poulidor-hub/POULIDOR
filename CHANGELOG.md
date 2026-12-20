@@ -1,3 +1,10 @@
+## [0.107.27] - 20 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.146.1 — fix 500 au ré-enregistrement rotatif des apps
+- `register_app` : `ServiceAccount.applications` (relation `lazy='raise'`) lue sans eager-load lors de la rotation M2M quand le SA choisi n'est pas celui du jeton → `InvalidRequestError` → 500 sur `POST /api/apps/register`, app en mode dégradé (incident du 20/12/2026 après bump de version d'une app). Fix : `selectinload` chaîné couvrant tous les SA de la collection.
+- Tests Hub : exécution parallèle par défaut (`pytest-xdist -n auto`) — 2849 tests en 2min56 contre 20+ min séquentiel ; 2 tests de reproduction du 500 ajoutés.
+
+---
 ## [0.107.26] - 20 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.146.0 — indicateur empty state apps
