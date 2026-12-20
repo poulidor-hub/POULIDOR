@@ -1,3 +1,10 @@
+## [0.107.19] - 20 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.144.0 — pagination du tableau des dépendances
+- Pointeur **HUB_base 3.144.0** : pagination du tableau du panneau droit de
+  la vue Dépendances (10 lignes/page, fenêtre ‹ 1 … 4 5 6 … N ›, retour
+  page 1 sur changement de filtre, pager masqué sur page unique).
+
 ## [0.107.17] - 20 décembre 2026
 
 ### ⚡ Pointeur HUBsocle 2.50.1 — M2M 2xx (201 Created = succès)
