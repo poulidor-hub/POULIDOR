@@ -1,4 +1,4 @@
-## [0.107.18] - 20 décembre 2026
+## [0.107.17] - 20 décembre 2026
 
 ### ⚡ Pointeur HUBsocle 2.50.1 — M2M 2xx (201 Created = succès)
 
