@@ -1,3 +1,15 @@
+## [0.107.17] - 20 décembre 2026
+
+### ⚡ Pointeur HUBsocle 2.50.1 — M2M 2xx (201 Created = succès)
+
+- Pointeur HUBsocle 2.50.0 → **2.50.1** : `call_discovered_service` /
+  `call_hub_endpoint` acceptent tout 2xx — un `201 Created` (écritures via
+  outils d'agent du parc) était traité en erreur et renvoyé `None` à
+  l'appelant. +5 tests (suite socle 535 passed).
+- Contexte : campagne de validation d'une console IA du parc — découverte
+  sur la chaîne outils d'apps (pilotage inter-apps) : les écritures
+  réussissaient côté cible mais remontaient en échec à l'agent.
+
 ## [0.107.16] - 19 décembre 2026
 
 ### ⚡ Pointeur template 2.44.3 + doc TTL token 15 min
