@@ -1,3 +1,14 @@
+## [0.107.28] - 21 décembre 2026
+
+### ⚡ Pointeur HUBsocle 2.50.2 — fix packaging `__version.py` (drift 2.50.0)
+- `HUBsocle` épinglé **f28615a** (2.50.2) : l'image `poulidor/socle-api:2.50.1`
+  embarquait le paquet incrusté `hub_socle.__version__ = 2.50.0` (bump VERSION
+  sans `sync_version.py` à la release 2.50.1) — le `/api/health` des apps
+  pinnées 2.50.1 rapportait un faux `socle_version` (piège REFERENCE-APP-FINE
+  §8, déjà payé 2.30.2 → 2.30.4). La 2.50.2 = même contenu + version incrustée
+  correcte (code fix M2M 2xx inclus). Badges et versions affichées
+  resynchronisés sur 0.107.28.
+
 ## [0.107.27] - 20 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.146.1 — fix 500 au ré-enregistrement rotatif des apps
