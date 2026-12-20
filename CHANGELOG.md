@@ -1,4 +1,4 @@
-## [0.107.17] - 20 décembre 2026
+## [0.107.18] - 20 décembre 2026
 
 ### ⚡ Pointeur HUBsocle 2.50.1 — M2M 2xx (201 Created = succès)
 
@@ -10,7 +10,7 @@
   sur la chaîne outils d'apps (pilotage inter-apps) : les écritures
   réussissaient côté cible mais remontaient en échec à l'agent.
 
-## [0.107.17] - 20 décembre 2026
+## [0.107.18] - 20 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.143.0 — vue dépendances 2 colonnes + graphe « schéma d'archi »
 - Pointeur **HUB_base 3.143.0** : vue Dépendances en 2 colonnes (graphe
