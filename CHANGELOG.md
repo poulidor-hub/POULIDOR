@@ -1,3 +1,10 @@
+## [0.107.26] - 20 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.146.0 — indicateur empty state apps
+- Pointeur **HUB_base 3.146.0** : la colonne fiche du split 30/70 affiche
+  « Sélectionnez une application » quand aucune fiche n'est ouverte
+  (plus de zone blanche sur la vue admin Applications).
+
 ## [0.107.25] - 20 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.145.3 — fix crash menu admin
