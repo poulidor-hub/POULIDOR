@@ -1,3 +1,10 @@
+## [0.107.24] - 20 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.145.2 — purge CSS mini-monitor
+- Pointeur **HUB_base 3.145.2** : retrait des règles CSS mortes
+  (`.mini-monitor`/`.mini*`, `#appDetailUptimeNote`), remplacées par les
+  chips d'en-tête compact depuis 3.145.1.
+
 ## [0.107.23] - 20 décembre 2026
 
 ### ⚡ Skill agent-isolation-git : garde anti-merge vide (étape 4)
