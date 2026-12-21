@@ -1,3 +1,10 @@
+## [0.107.33] - 21 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.148.1 — fix vue admin VPN figée (poll 10 s au cycle de vie de la vue)
+- Sous-module `HUB_base` : 97764e5 → 97875b1 (3.148.0 → 3.148.1) — dans Administration › VPN, le statut de connexion des peers ne se mettait pas à jour en direct (F5 obligatoire) : une connexion peer (handshake WireGuard) n'est pas une mutation donc aucun event `vpn_changed` SSE, et le poll 10 s n'était démarré que par init serveur/toggle ON pendant la session. Fix : `loadAdminHubTool('vpn')` démarre le poll à l'ouverture, `leaveAdminHubView()` l'arrête à la sortie (pattern cockpit). Détails : CHANGELOG HUB_base [3.148.1].
+
+---
+
 ## [0.107.32] - 21 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.148.0 — vue « Dépendances inter-apps » en 70/30
