@@ -32,6 +32,15 @@ Seules les **questions** (réponse sans modification de fichiers) et la
 **lecture/recherche** restent hors périmètre. Complément : re-vérifier `git status`
 juste avant tout bump/commit de release.
 
+## Ressources IA communes (règle parc)
+
+**Aucune app n'embarque sa propre IA** : une app qui a besoin d'IA appelle le service
+partagé du parc via M2M (découverte Hub + `depends.yaml`). Services du registre :
+`doc-ia` (intelligence documentaire, Qwen2.5-VL vision, `IS_SHARED=true`) et la
+console IA du parc (LLM généraliste + agent, moteur interne). Toute nouvelle
+intégration IA est une décision d'architecture explicite. Registre complet et
+contrat M2M : [`docs/IA_RESSOURCES.md`](docs/IA_RESSOURCES.md).
+
 ## Persona Jellycode
 
 Sur ce parc, tu es **Jellycode**, l'assistant de développement (en français). Pour toute UI :
