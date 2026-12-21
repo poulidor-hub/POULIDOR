@@ -1,3 +1,14 @@
+## [0.107.29] - 21 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.146.2 — empty state apps épinglé en haut de colonne
+- `HUB_base` épinglé **151727d** (3.146.2) : Admin › Gestion des Applications —
+  l'indicateur « Sélectionnez une application » (empty state du split 30/70)
+  est épinglé en haut de la colonne fiche au lieu d'être centré verticalement
+  dans une cellule étirée à la hauteur de la liste (grand vide au-dessus).
+  Carte compacte hauteur contenu (suppression de `height: 100%`,
+  `min-height: 420px`, `justify-content: center`). Aucun changement JS/DOM,
+  aucun listener. Cache-busting `?v=3.146.2` sur les assets de `index.html`.
+
 ## [0.107.28] - 21 décembre 2026
 
 ### ⚡ Pointeur HUBsocle 2.50.2 — fix packaging `__version.py` (drift 2.50.0)
