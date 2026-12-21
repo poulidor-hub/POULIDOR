@@ -1,3 +1,10 @@
+## [0.107.32] - 21 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.148.0 — vue « Dépendances inter-apps » en 70/30
+- Sous-module `HUB_base` : 4be52bb → 97764e5 (3.147.0 → 3.148.0) — la vue Administration › Dépendances inter-apps passe en 70/30 : graphe élargi à 70 % de la largeur (les couloirs du graphe SVG s'étalent sur la largeur réelle, pills à taille constante au lieu d'un zoom viewBox), tableau compact à 30 % avec police 0,8rem, cellules resserrées et `table-layout: fixed` (colonne Note protégée de l'écrasement par l'auto-layout). Empilement < 1200 px inchangé. Détails techniques : CHANGELOG HUB_base [3.148.0].
+
+---
+
 ## [0.107.31] - 21 décembre 2026
 
 ### ⚡ Règle « ressources IA communes » + registre de documentation
