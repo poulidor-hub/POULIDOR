@@ -1,3 +1,17 @@
+## [0.107.31] - 21 décembre 2026
+
+### ⚡ Règle « ressources IA communes » + registre de documentation
+- Nouveau `docs/IA_RESSOURCES.md` : la règle parc (aucune IA embarquée hors
+  services partagés — appel M2M avec découverte Hub + `depends.yaml`), le
+  registre des ressources IA (service documentaire partagé `doc-ia` en
+  Qwen2.5-VL vision `IS_SHARED=true` ; LLM généraliste `qwen3:8b` de la
+  console IA, moteur interne assumé ; dictée faster-whisper ; OCR navigateur),
+  le nommage officiel (citer Qwen2.5-VL, pas le tag Ollama `docia-llm`) et
+  l'option « moteur Ollama unique piloté par la console IA » documentée comme
+  non retenue à ce jour (statu quo assumé, deux moteurs : vision vs généraliste).
+- `AGENTS.md` : section « Ressources IA communes (règle parc) » pointant vers
+  le registre — à charger avant toute nouvelle intégration IA.
+- Apps internes désignées par rôle uniquement (pare-feu oss-guard).
 ## [0.107.30] - 21 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.147.0 — pagination 15/page de la liste des applications
