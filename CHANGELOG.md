@@ -1,3 +1,13 @@
+## [0.107.30] - 21 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.147.0 — pagination 15/page de la liste des applications
+- `HUB_base` épinglé **4be52bb** (3.147.0) : Admin › Gestion des Applications —
+  pagination client de la liste compacte (colonne gauche du split 30/70),
+  15 applications/page, pager compact « ‹ Précédent | Page X/Y | Suivant › »,
+  compteur « affichage X–Y ». Page préservée/clampée lors des re-rendus
+  (SSE), retour page 1 sur filtre/recherche, pager masqué si ≤ 15 résultats.
+  Aucun changement d'API. ~15 lignes DOM au lieu de N.
+
 ## [0.107.29] - 21 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.146.2 — empty state apps épinglé en haut de colonne
