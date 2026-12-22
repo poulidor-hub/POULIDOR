@@ -1,3 +1,11 @@
+## [0.107.34] - 22 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.149.0 — masquer le bruit du cycle auth des logs d'erreurs
+- Sous-module `HUB_base` : 97875b1 → ae9c81a (3.148.1 → 3.149.0) — feature « bruit du cycle auth » : les 401 bénins d'expiration/refresh reçoivent `error_type="auth_cycle"` et sont masqués par défaut de la page « Logs d'erreurs HTTP » (bandeau compteur + toggle persistant, plus d'event SSE `audit_updated` pour le bruit), paramètre `exclude_noise` + `noise_count` sur les 4 endpoints d'audit, exclusion du 404 exact `/api/version`. Rien de masqué côté sécurité (tokens révoqués, échecs M2M, réutilisation de refresh post-grâce restent tracés) ; 2905 tests verts, vérification intégrée sur instances jetables. Détails : CHANGELOG HUB_base [3.149.0].
+- Rattrapage badge README `HUB` : 3.148.0 → 3.149.0 (dérivé oublié de la release 0.107.33, détecté et corrigé via `sync-parc-version.sh` au moment du bump).
+
+---
+
 ## [0.107.33] - 21 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.148.1 — fix vue admin VPN figée (poll 10 s au cycle de vie de la vue)
