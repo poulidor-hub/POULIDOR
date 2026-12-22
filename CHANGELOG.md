@@ -1,3 +1,11 @@
+## [0.107.35] - 22 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.149.1 — claim admin : apps désactivées exclues du fallback viewer
+- Sous-module `HUB_base` : ae9c81a → e88c915 (3.149.0 → 3.149.1) — fix auth : le fallback « viewer » du claim admin JWT n'injecte plus les apps `is_active=false` dans le claim `apps` (alignement sur le filtrage AN-2 du claim des service accounts ; le `/launch` les refuse de toute façon en 403 « Application désactivée »). Token admin allégé, aucune migration, effet au prochain refresh de token. Détails : CHANGELOG HUB_base [3.149.1].
+- Rattrapage du bump méta manquant : le pointeur 3.149.1 avait été poussé sur HUB_base sans commit méta, laissant le gitlink divergent — les prechecks du moteur de mise à jour refusaient tout update du Hub (`meta.gitlink_clean`, `hub_base.pointer`, branches mergées restantes → « mise à jour en échec · 3 s » au centre Admin › Mises à jour). Cette release réaligne le méta sur le checkout et débloque le cycle d'update du Hub.
+
+---
+
 ## [0.107.34] - 22 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.149.0 — masquer le bruit du cycle auth des logs d'erreurs
