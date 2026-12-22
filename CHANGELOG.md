@@ -1,3 +1,10 @@
+## [0.107.36] - 22 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.149.2 — miroir des jobs : réconciliation des attentes disparues du moteur
+- Sous-module `HUB_base` : e88c915 → 2356037 (3.149.1 → 3.149.2) — fix miroir des jobs de mise à jour : le moteur expire les attentes à 24 h (`awaiting_approval` / `blocked_host_step` / `interrupted`) et leur journal peut ensuite disparaître du disque (sujet supprimé, purge) ; la ligne du miroir restait alors `awaiting_approval` pour toujours et la file « Plans en attente d'approbation » du centre Admin › Mises à jour devenait **invidable** (l'approbation renvoie 404 « job inconnu », toast « Erreur serveur » générique). `sync_once` conclut désormais toute ligne d'attente absente du listing moteur au-delà de 26 h : `cancelled` « expiré », `refused=False`, verdict `expired` lisible, audit + notification une fois, event temps réel — la file se vide automatiquement au premier tour de miroir après déploiement. Jamais pour un job récent (< seuil) ni un état actif (`recover_jobs` moteur). 5 nouveaux tests (TDD rouge→vert), suite HUB_base 2911 passed. Détails : CHANGELOG HUB_base [3.149.2].
+
+---
+
 ## [0.107.35] - 22 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.149.1 — claim admin : apps désactivées exclues du fallback viewer
