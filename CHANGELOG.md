@@ -1,3 +1,10 @@
+## [0.107.37] - 22 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.149.3 — chip Socle : lecture .env en repli sans host_path
+- Sous-module `HUB_base` : 2356037 → 5831766 (3.149.2 → 3.149.3) — fix page santé : le chip « Socle » d'une app n'exige plus `host_path` en base (les fiches jamais passées par une mise à jour moteur ni par le scan d'adoption restaient sur « Socle ? » alors que leur `.env` déclare `APP_SOCLE_VERSION`). Repli en lecture seule sur le scan `APPS/` par `APP_SLUG` avec garde anti-dossier-étranger (un `.env` déclarant une autre app est rejeté) ; `host_path` garde la priorité, exclusions système/atelier/distante/non gérée inchangées, aucune écriture DB dans la route santé. 3 nouveaux tests + ancien contrat réécrit (TDD rouge→vert), suite HUB_base 2914 passed. Détails : CHANGELOG HUB_base [3.149.3].
+
+---
+
 ## [0.107.36] - 22 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.149.2 — miroir des jobs : réconciliation des attentes disparues du moteur
