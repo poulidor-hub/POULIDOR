@@ -1,3 +1,8 @@
+## [0.107.50] - 23 décembre 2026
+
+### ⚡ Pointeur de sous-module
+- `hubctl_src` 0.37.1 — correction `pg_service` : sur un compose multi-postgres (app enveloppant un outil externe), le dump du point de restauration visait la base de l'outil au lieu de celle du service admin ; le service portant `container_name: ${APP_SLUG}-postgres` est désormais préféré.
+
 ## [0.107.49] - 23 décembre 2026
 
 ### ⚡ Pointeurs sous-modules — bouton « Rebuild » de la vue Mises à jour
