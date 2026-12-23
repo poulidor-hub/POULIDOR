@@ -1,3 +1,9 @@
+## [0.107.51] - 23 décembre 2026
+
+### ⚡ Pointeurs sous-modules — vague A T4/T5
+- `HUB_base` 3.151.0 — tranches 2-3 du découpage `index.html` (20 modales + `admin.html` et ses 12 panneaux en fragments imbriqués) ; `build_index.py` : sous-commande `collapse` + preuve de cohérence partials ↔ page dans `check` à l'état assemblé ; épinglage sha256 du test rendu dynamique. Page servie identique, prod redéployée (port 444).
+- `HUBCSS` 0.4.0 — tokens `success/warning/danger-strong` (AA ≥ 4,5:1 sur blanc et fonds soft, surcharges sombres) ; les 3 blocages WCAG du doc T5 levés.
+
 ## [0.107.50] - 23 décembre 2026
 
 ### ⚡ Pointeur de sous-module
