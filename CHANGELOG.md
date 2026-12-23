@@ -1,3 +1,8 @@
+## [0.107.46] - 23 décembre 2026
+
+### ⚡ Pointeur de sous-module
+- `HUBCSS` 0.3.11 — dépendances de l'exemple de démo installées en CI ; la gate `demo:build` tourne à nouveau sur le runner (exit 127 corrigé).
+
 ## [0.107.45] - 23 décembre 2026
 
 ### ⚡ Pointeur de sous-module
