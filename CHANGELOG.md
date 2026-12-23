@@ -1,3 +1,8 @@
+## [0.107.45] - 23 décembre 2026
+
+### ⚡ Pointeur de sous-module
+- `hubctl` — badge README 0.36.1 (réparation de la confusion de sessions ; le pointeur 965a862 n'avait pas porté ce commit de documentation).
+
 ## [0.107.44] - 23 décembre 2026
 
 ### ⚡ Pointeurs de sous-modules (vague 2, fin)
