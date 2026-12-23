@@ -1,3 +1,8 @@
+## [0.107.52] - 23 décembre 2026
+
+### ⚡ Pointeur sous-module — vague B T5
+- `HUB_base` 3.152.0 — T5 niveau B : les variables Hub adoptent les tokens HUBCSS 0.4.0 écran par écran (carte de migration : Applications → cockpit → mises à jour → VPN partiel → GitHub sauf violet), tokens strong vendorisés ; 2 non-adoptions sélectives après relecture indépendante (couples texte maintenus ≥ 4,5:1, verrous de test) ; prod redéployée (port 444).
+
 ## [0.107.51] - 23 décembre 2026
 
 ### ⚡ Pointeurs sous-modules — vague A T4/T5
