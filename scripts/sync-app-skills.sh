@@ -4,30 +4,38 @@
 
 # sync-app-skills — maintient la COPIE PARC des skills d'app utiles en session
 # racine (<méta>/.opencode/skills/) comme copie exacte et synchronisée du
-# gabarit (HUBapp_TEMPLATE_base/.opencode/skills/).
+# socle (HUBsocle/.opencode/skills/).
 #
 # Contexte : ces skills étaient dupliqués à la main en plusieurs endroits
-# (gabarit, niveau parc, niveau société) et les copies divergeaient. Décision
-# du mainteneur (23/12/2026) : une seule source, le gabarit ; le parc en garde
+# (gabarit, socle, niveau parc, niveau société) et les copies divergeaient.
+# Décision du mainteneur : une seule source — d'abord le gabarit
+# (23/12/2026), puis le SOCLE depuis le T2 (« tout dans le socle, un seul
+# axe de version » : les skills suivent APP_SOCLE_VERSION). Le parc en garde
 # une copie synchronisée, contrôlée par --check.
 #
-# SOURCE DE VÉRITÉ = le gabarit. La copie parc ne s'édite pas à la main : une
-# correction se fait dans HUBapp_TEMPLATE_base/.opencode/skills/, puis se
-# propage ici par ce script. Toute édition directe de la copie parc est une
-# dérive que --check signale.
+# SOURCE DE VÉRITÉ = le socle. La copie parc ne s'édite pas à la main : une
+# correction se fait dans HUBsocle/.opencode/skills/, puis se propage ici par
+# ce script. Toute édition directe de la copie parc est une dérive que
+# --check signale. Les skills propres au parc (hub-ecosystem,
+# agent-isolation-git, release-on-main…) sont hors périmètre : ils ne sont
+# ni lus, ni écrits, ni signalés.
 #
 # Usage :
 #   bash scripts/sync-app-skills.sh          # resynchronise la copie parc
 #   bash scripts/sync-app-skills.sh --check  # compare sans écrire ; sortie 1 si dérive
 #
 # Emplacements (surchageables par l'environnement) :
-#   HUBAPP_TEMPLATE_DIR  racine du gabarit. Défaut : <racine git>/HUBapp_TEMPLATE_base.
-#                        Un worktree du méta n'a pas les sous-modules : pointer
-#                        le checkout principal du gabarit.
-#   APP_SKILLS_DEST      dossier des skills cible. Défaut : <racine git>/.opencode/skills
+#   HUBSOCLE_SKILLS_DIR racine du socle. Défaut : <racine git>/HUBsocle.
+#                       Un worktree du méta n'a pas les sous-modules : pointer
+#                       le checkout principal du socle.
+#   HUBAPP_TEMPLATE_DIR alias de compatibilité (ancienne source, le gabarit) ;
+#                       ignoré si HUBSOCLE_SKILLS_DIR est fixé.
+#   APP_SKILLS_DEST     dossier des skills cible. Défaut : <racine git>/.opencode/skills
+#                       (mécanisme de ciblage d'une app)
 #
-# Périmètre : les 7 noms de SKILLS, rien d'autre. Les autres skills du dossier
-# cible (skills propres au parc) ne sont ni lus, ni écrits, ni signalés.
+# Périmètre : les 16 noms de SKILLS, rien d'autre. Les autres skills du
+# dossier cible (skills propres au parc) ne sont ni lus, ni écrits, ni
+# signalés.
 #
 # Sans option : copie intégrale et exacte de chaque dossier source (rm -rf de
 # la cible puis cp -a), un état par skill — synced (réécrit) ou unchanged
@@ -41,7 +49,7 @@
 
 set -euo pipefail
 
-SKILLS=(verify-feature frontend-crud-page react-list-rendering badge-search-system backup-restore-ops deploy-troubleshoot cache-busting-deployment)
+SKILLS=(verify-feature frontend-crud-page react-list-rendering badge-search-system backup-restore-ops deploy-troubleshoot cache-busting-deployment app-dependencies bulk-operations data-generate hub-m2m-communication hub-mcp-usage hub-notifications realtime-live-events release-sync migrate-app-template)
 
 info() { echo "   ℹ️  $*"; }
 ok()   { echo "✅ $*"; }
@@ -51,9 +59,10 @@ usage_text() {
     cat <<'EOF'
 usage: bash scripts/sync-app-skills.sh [--check]
 
-Sans option : resynchronise la copie parc des 7 skills d'app depuis le gabarit.
+Sans option : resynchronise la copie parc des 16 skills d'app depuis le socle.
 --check     : compare sans écrire ; sortie 1 si dérive, source ou cible manquante.
-Emplacements : HUBAPP_TEMPLATE_DIR (gabarit), APP_SKILLS_DEST (cible).
+Emplacements : HUBSOCLE_SKILLS_DIR (racine du socle ; alias HUBAPP_TEMPLATE_DIR),
+APP_SKILLS_DEST (cible).
 EOF
 }
 usage() { usage_text >&2; exit 2; }
@@ -69,15 +78,17 @@ esac
 
 # ── emplacements ──────────────────────────────────────────────────────
 # Les valeurs par défaut passent par git : hors dépôt, il faut les deux variables.
-if [ -z "${HUBAPP_TEMPLATE_DIR:-}" ] || [ -z "${APP_SKILLS_DEST:-}" ]; then
+if [ -z "${HUBSOCLE_SKILLS_DIR:-}" ] || [ -z "${APP_SKILLS_DEST:-}" ]; then
     git rev-parse --show-toplevel > /dev/null 2>&1 \
-        || die "hors dépôt git — fixe HUBAPP_TEMPLATE_DIR (racine du gabarit) et APP_SKILLS_DEST (dossier des skills cible)"
+        || die "hors dépôt git — fixe HUBSOCLE_SKILLS_DIR (racine du socle) et APP_SKILLS_DEST (dossier des skills cible)"
 fi
-SRC="${HUBAPP_TEMPLATE_DIR:-$(git rev-parse --show-toplevel)/HUBapp_TEMPLATE_base}/.opencode/skills"
+# HUBAPP_TEMPLATE_DIR : alias de compatibilité (ancienne source, le gabarit) ;
+# HUBSOCLE_SKILLS_DIR est prioritaire.
+SRC="${HUBSOCLE_SKILLS_DIR:-${HUBAPP_TEMPLATE_DIR:-$(git rev-parse --show-toplevel)/HUBsocle}}/.opencode/skills"
 DEST="${APP_SKILLS_DEST:-$(git rev-parse --show-toplevel)/.opencode/skills}"
 
 # ── source : validée en entier avant toute écriture ───────────────────
-[ -d "$SRC" ] || die "source introuvable : $SRC — fixe HUBAPP_TEMPLATE_DIR vers la racine du gabarit (worktree du méta sans sous-modules ?)"
+[ -d "$SRC" ] || die "source introuvable : $SRC — fixe HUBSOCLE_SKILLS_DIR vers la racine du socle (worktree du méta sans sous-modules ?)"
 
 manquants=()
 for skill in "${SKILLS[@]}"; do
@@ -91,7 +102,7 @@ canon() { (cd -- "$1" && pwd -P); }
 SRC_R="$(canon "$SRC")"
 
 info "source : $SRC_R"
-[ -f "${SRC_R%/.opencode/skills}/VERSION" ] && info "gabarit $(tr -d '[:space:]' < "${SRC_R%/.opencode/skills}/VERSION")"
+[ -f "${SRC_R%/.opencode/skills}/VERSION" ] && info "socle $(tr -d '[:space:]' < "${SRC_R%/.opencode/skills}/VERSION")"
 
 # ── cible ─────────────────────────────────────────────────────────────
 if [ -z "$DEST" ] || [ "$DEST" = "/" ]; then
@@ -102,7 +113,7 @@ fi
 DEST_R=""
 [ -d "$DEST" ] && DEST_R="$(canon "$DEST")"
 if [ -n "$DEST_R" ] && [ "$SRC_R" = "$DEST_R" ]; then
-    die "source et cible sont le même dossier ($SRC_R) — fixe HUBAPP_TEMPLATE_DIR ou APP_SKILLS_DEST"
+    die "source et cible sont le même dossier ($SRC_R) — fixe HUBSOCLE_SKILLS_DIR ou APP_SKILLS_DEST"
 fi
 info "cible  : ${DEST_R:-$DEST}"
 
@@ -121,14 +132,14 @@ if [ "$MODE" = "check" ]; then
             printf '   %-30s identique\n' "$skill"
         else
             printf '   %-30s divergent\n' "$skill"
-            ecart="${ecart//"$SRC_R"/[gabarit]}"
+            ecart="${ecart//"$SRC_R"/[socle]}"
             ecart="${ecart//"$DEST_R"/[parc]}"
             printf '%s\n' "$ecart" | sed 's/^/       /'
             divergents+=("$skill")
         fi
     done
     if [ "${#divergents[@]}" -eq 0 ]; then
-        ok "copie parc identique au gabarit (${#SKILLS[@]} skills)"
+        ok "copie parc identique au socle (${#SKILLS[@]} skills)"
         exit 0
     fi
     echo "❌ dérive de la copie parc : ${divergents[*]} — lancez : bash scripts/sync-app-skills.sh" >&2
