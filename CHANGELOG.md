@@ -1,3 +1,8 @@
+## [0.107.61] - 24 décembre 2026
+
+### ⚡ Pointeur sous-module — echarts à la demande
+- `HUB_base` 3.159.0 — retrait du tag echarts.min.js (333 Ko gzip) : loader conditionnel mémoïsé à l'ouverture d'Audit, gardes `typeof`, rendus après chargement ; invariant « aucun chargement hors Audit » testé.
+
 ## [0.107.60] - 24 décembre 2026
 
 ### ⚡ Pointeur sous-module — gabarit aligné sur socle 2.52.0
