@@ -1,3 +1,14 @@
+## [0.107.39] - 23 décembre 2026
+
+### ⚡ Pointeurs
+- `hubctl_src` → **0.35.7** (`1aebca7`) : CI `main` hubctl rede verte
+  (run 51247694874) — la suite de tests est hermétique à l'hôte :
+  toolchain docker (`compose`/`buildx`) simulée à sa source (0.35.6),
+  config git globale de test (`GIT_CONFIG_GLOBAL`, commits et
+  `submodule update` déterministes) et sonde `systemctl is-active`
+  simulée (0.35.7) ; badge gabarit resynchronisé (2.44.4, dérive
+  préexistante).
+
 ## [0.107.38] - 23 décembre 2026
 
 ### ⚡ Sécurité et hygiène du méta-dépôt
