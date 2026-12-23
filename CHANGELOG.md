@@ -1,3 +1,8 @@
+## [0.107.59] - 24 décembre 2026
+
+### ⚡ Pointeur sous-module — tranche 5
+- `HUB_base` 3.158.0 — forme source d'index.html réduite au chrome (squelette 1 070 → 321 lignes, 30 fragments + 12 imbriqués) ; page assemblée servie octet-identique (preuves indépendantes).
+
 ## [0.107.58] - 24 décembre 2026
 
 ### ⚡ Pointeur sous-module + contrat session résiliente au socle
