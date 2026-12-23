@@ -1,3 +1,11 @@
+## [0.107.43] - 23 décembre 2026
+
+### ⚡ Branchement des gardes de version (vague 2, suite T3)
+- Hook pre-push : `hubctl release check` sur les pushs de release vers `main` (repli explicite si `hubctl` indisponible).
+- CI du méta : le contrôle approximatif `head -40` cède la place à `hubctl release check --all` (informationnel, sorties visibles dans les logs).
+- `publish-public.sh` : pré-vol refusant la publication si les versions du parc sont incohérentes.
+- Test `publish-public` cas 6 réparé (rouge sur `main` avant le branchement).
+
 ## [0.107.42] - 23 décembre 2026
 
 ### ⚡ Pointeurs de sous-modules (vague 2, branchement des gardes)
