@@ -1,3 +1,9 @@
+## [0.107.49] - 23 décembre 2026
+
+### ⚡ Pointeurs sous-modules — bouton « Rebuild » de la vue Mises à jour
+- `hubctl_src` 0.37.0 — mode rebuild du moteur : flag `rebuild` sur `POST /jobs` (court-circuit déjà-à-jour sauté), repli socle courant si les images du pin sont absentes (`APP_SOCLE_VERSION` ré-épinglé, plan marqué « réaligné par rebuild »), CLI `hubctl app rebuild <slug>`. Rétro-compatibilité socle courant validée en atelier (3/3 apps épinglées 2.48.1 reconstruites sur 2.51.0, healthy).
+- `HUB_base` 3.150.0 — route `POST /api/admin/updates/apps/{slug}/rebuild` (miroir update, 502 verbalisé si démon ancien) + bouton **Rebuild** sur les lignes « rebuild requis » (même flux plan/appro bation/SSE/rollback). Requiert hubctl ≥ 0.37.0.
+
 ## [0.107.48] - 23 décembre 2026
 
 ### ⚡ Pointeur de sous-module (vague 2, suite T2)
