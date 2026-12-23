@@ -1,3 +1,8 @@
+## [0.107.55] - 24 décembre 2026
+
+### ⚡ Pointeur sous-module — textes de marque
+- `HUB_base` 3.155.0 — textes de marque via `branding/branding.json` (`name` navbar + `title` page) : copié par `scripts/build-branding.sh`, appliqué au boot par un fetch silencieux borné (textes d'origine sinon) ; e2e vérifié en prod de dev (navbar « HubDev » + titre, puis retour défaut).
+
 ## [0.107.54] - 24 décembre 2026
 
 ### ⚡ Pointeurs sous-modules — calque de branding client
