@@ -12,7 +12,7 @@ HUBsocle. Principe : **le socle fournit le transverse, l'app ne garde que son
 métier**. Chaque étape laisse l'app bootable et committée.
 
 **Prérequis de lecture** : `HUBsocle/docs/REFERENCE-APP-FINE.md` (contrat
-d'extension + 12 pièges) et le plan de vague en cours (ledger SDD).
+d'extension + pièges connus, §8) et le plan de vague en cours (ledger SDD).
 
 ## When to Use
 
@@ -64,7 +64,9 @@ d'extension + 12 pièges) et le plan de vague en cours (ledger SDD).
    un usage dans une fonction évaluée au niveau module est vivant
    (APP_EXEMPLE_G `M2M_*TIMEOUT` : 500 AttributeError sinon).
 4. **Infra** : `Dockerfile.backend` = `FROM poulidor/socle-api:${SOCLE_VERSION}`
-   + `COPY backend/ /app/` + `COPY VERSION` ; compose arg `SOCLE_VERSION=?` +
+   + `COPY backend/ /app/` + `COPY VERSION` + `COPY scripts/ /app/scripts/`
+   (les tests backend du gabarit les importent en conteneur) + `COPY depends.yaml`
+   (lu par le socle à la racine `/app`) ; compose arg `SOCLE_VERSION=?` +
    `additional_contexts: socle` (frontend) ; `.env.example` +
    `APP_SOCLE_VERSION` ; Makefile + `scripts/sync_socle_version.py` (copié du
    template) appelé dans `sync-env` ; `ssl/.gitkeep` ; opt-in réparation
@@ -77,8 +79,8 @@ d'extension + 12 pièges) et le plan de vague en cours (ledger SDD).
    `Dockerfile.frontend.dev` ; `.dockerignore` : exclure le symlink `socle` ;
    **`USER appuser` du socle persiste dans les layers** : un `RUN chown` de
    l'app tourne en appuser et échoue silencieusement — `USER root` autour,
-   retour `USER appuser` ; **`make test-docker` : `XDIST_DOCKER_WORKERS ?= 2`**
-   (`-n auto` = OOM 512 Mo, exit 137).
+   retour `USER appuser` ; **`make test-docker` : `XDIST_WORKERS ?= 2`** (variable
+   du `Makefile` du gabarit ; `-n auto` = OOM 512 Mo, exit 137).
 5. **Frontend** : dep `@poulidor/hub-socle": "file:../socle"` ; symlink dev
    `<repo>/socle → ../HUBsocle` (gitigné) ; supprimer context/hooks/lib/config
    + composants communs ; imports → `@poulidor/hub-socle/...` **avec
@@ -151,7 +153,7 @@ d'extension + 12 pièges) et le plan de vague en cours (ledger SDD).
 | **Instance `hub_client` réelle dans les tests** | les modules avec `from hub_socle.hub_client import hub_client` gardent la référence **instance** : le patch du module ne les atteint pas → register/token réels pendant les tests (APP_EXEMPLE_G 0.22.0) | capturer l'instance au chargement du conftest (`_REAL = _module.hub_client` AVANT tout patch), muter ses méthodes (AsyncMock) avec sauvegarde/restauration `_credentials` inclus |
 | **Champs Settings classés « morts » à tort** | un usage runtime `settings.X` dans un module évalué au niveau module → 500 `AttributeError: Settings has no attribute` (APP_EXEMPLE_G `M2M_*TIMEOUT` : agrégation /integrations/employee) | verdict « mort » = grep des usages runtime `settings.X` sur TOUT le backend, pas seulement les imports ; champs vivants → `register_settings_extra` |
 | **Helper app-side avec `async_session_maker` autonome** | pointe la DB settings → cassé dans les tests (ConnectError 127.0.0.1:1) et masque l'override `get_db` (APP_EXEMPLE_G `service_slugs`) | passer la session de requête en paramètre (`get_service_slugs(db)`, `resolve_service_slug(db, ...)`) |
-| **`make test-docker` avec `-n auto`** | OOM 512 Mo du conteneur → exit 137 (exports 0.5.1) | `XDIST_DOCKER_WORKERS ?= 2` dans le Makefile de l'app |
+| **`make test-docker` avec `-n auto`** | OOM 512 Mo du conteneur → exit 137 (exports 0.5.1) | `XDIST_WORKERS ?= 2` dans le Makefile de l'app (les Makefiles anciens nomment cette variable `XDIST_DOCKER_WORKERS`) |
 | **Bump socle sans `scripts/sync_version.py`** | `hub_socle/__version.py` (incrusté par `hubctl socle build`) reste en retard → l'app affiche un `socle_version` faux (2.30.2→2.30.4 payés) | `scripts/sync_version.py` APRÈS chaque bump VERSION du socle, AVANT le build image |
 | **Composant socle consommant `useAuth` importé avec l'`AuthProvider` fork conservé** | crash « useAuth must be used within an AuthProvider » sur toutes les routes protégées, en prod (app-exemple 1.60.0) | cohérence auth **binaire** : `AuthProvider` socle partout, ou composants auth-socle recopiés fork-side (§5 bascule auth) |
 | **`user.role`/`user.roles` du fork lus après bascule** | le `user` socle est un payload JWT (`sub`/`apps`/`exp`) sans ces champs → guards `=== 'admin'` toujours faux, régression de droits silencieuse, AUCUN crash (app-exemple) | grep `user?.role\|user.username\|user.roles` dans l'audit + conversion `hasMinRole`/`getAppRole` (§5) |
