@@ -1,3 +1,8 @@
+## [0.107.60] - 24 décembre 2026
+
+### ⚡ Pointeur sous-module — gabarit aligné sur socle 2.52.0
+- `HUBapp_TEMPLATE_base` 2.46.0 — `APP_SOCLE_VERSION` → 2.52.0 (contrat session résiliente hérité par les apps) + bandeau « Reconnexion en cours… » optionnel dans le template + skills miroir resynchronisés.
+
 ## [0.107.59] - 24 décembre 2026
 
 ### ⚡ Pointeur sous-module — tranche 5
