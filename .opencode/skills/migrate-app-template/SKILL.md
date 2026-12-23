@@ -58,28 +58,17 @@ directement est une dérive. Réciproquement, la mise à jour d'une app se fait 
 
 ## 3. Aligner les skills (le cœur T2)
 
-```bash
-cd "$META"
-bash scripts/sync-app-skills.sh --check     # état de la copie parc (à zéro écriture)
-APP_SKILLS_DEST="$APP/.opencode/skills" \
-  bash scripts/sync-app-skills.sh           # resynchronise les skills de l'app ciblée depuis la source
-```
+La source est **CE socle** : `HUBsocle/.opencode/skills` (16 skills, dont ce skill). Deux niveaux de
+destinataire, jamais de boucle sur `APPS/*` :
 
-État de l'outillage (23/12/2026) : le script suit **7 des 15 skills** (liste `SKILLS=` en tête) et
-lit sa source par défaut dans `HUBapp_TEMPLATE_base/.opencode/skills/` (variable historique
-`HUBAPP_TEMPLATE_DIR`, surchargeable). Depuis la bascule T2, la copie gabarit et la copie socle sont
-**verbatim identiques** (parité vérifiée à la release socle 2.51.0) : la resynchronisation produit
-les mêmes octets quelle que soit la source. Repointer la source par défaut du script vers
-`HUBsocle/` est un chantier méta à part — ne pas le faire à la main dans une session d'app.
+- **copie parc du méta** : `cd <méta> && bash scripts/sync-app-skills.sh --check` (lecture seule) puis
+  `bash scripts/sync-app-skills.sh`. Source : `${HUBSOCLE_SKILLS_DIR:-<méta>/HUBsocle/.opencode/skills}`
+  ; cible : `${APP_SKILLS_DEST:-<méta>/.opencode/skills}`.
+- **une app demandeuse** : `APP_SKILLS_DEST="$APP/.opencode/skills" bash scripts/sync-app-skills.sh`.
 
-- **Cohérence** après resync : si l'app porte un `skills.lock.json` (empreintes des `SKILL.md`),
-  vérifier qu'il colle après copie ; sinon `diff -rq "$META/HUBsocle/.opencode/skills/<skill>"
-  "$APP/.opencode/skills/<skill>"` sur chaque skill, puis relancer `--check` (doit rendre 0).
-- **Un seul destinataire** : `APP_SKILLS_DEST` pointe l'app demanderesse, rien d'autre. Ne pas
-  boucler sur `APPS/*`.
-- Le reste de `.opencode/` (`.opencode/agent/`, `.opencode/plugins/hub.ts`, `.opencode/command/`)
-  est hors du périmètre du script : `plugins/hub.ts` a pour source de vérité le gabarit, sa copie
-  ne s'édite pas localement.
+Cohérence après copie : `skills.lock.json` s'il existe, sinon `diff -rq` par skill puis `--check` (doit
+rendre 0). Le reste de `.opencode/` (`.opencode/agent/`, `.opencode/plugins/hub.ts`, `.opencode/command/`)
+est hors du périmètre du script ; `plugins/hub.ts` a pour source de vérité le gabarit.
 
 ## 4. Socle épinglé
 
