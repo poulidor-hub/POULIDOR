@@ -1,3 +1,8 @@
+## [0.107.56] - 24 décembre 2026
+
+### ⚡ Pointeur sous-module — logo client + AA §3.1
+- `HUB_base` 3.156.0 — logo client dans la navbar (si `branding/logo.svg` déployé) + correction des 3 couples AA préexistants (7,35/7,35/5,59:1, tokens existants, ratios verrouillés).
+
 ## [0.107.55] - 24 décembre 2026
 
 ### ⚡ Pointeur sous-module — textes de marque
