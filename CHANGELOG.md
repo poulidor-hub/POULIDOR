@@ -1,3 +1,8 @@
+## [0.107.41] - 23 décembre 2026
+
+### ⚡ Pointeur de sous-module (vague 2, chantier T3)
+- `hubctl` 0.36.0 — nouvelle commande `hubctl release` (check, bump, pointer, archive) : gardes C1 à C11 par type de dépôt (7 types), écritures atomiques (temp + os.replace), contrôle d'ordre CHANGELOG informationnel par défaut et bloquant avec `--strict`, 90 tests TDD dédiés. Suite complète : 2 101 tests verts, CI hermétique verte.
+
 ## [0.107.40] - 23 décembre 2026
 
 ### ⚡ Pointeurs de sous-modules (vague 2 de l'audit)
