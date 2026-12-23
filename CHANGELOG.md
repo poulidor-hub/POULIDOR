@@ -1,3 +1,8 @@
+## [0.107.57] - 24 décembre 2026
+
+### ⚡ Pointeur sous-module — sessions résilientes
+- `HUB_base` 3.157.0 — un échec réseau du refresh ne déconnecte plus (backoff + file de rejeu, événements hub:reconnecting/reconnected) ; seuls les 401/403 explicites déconnectent. Contrat identique au socle (HUBsocle 2.52.0 à venir).
+
 ## [0.107.56] - 24 décembre 2026
 
 ### ⚡ Pointeur sous-module — logo client + AA §3.1
