@@ -1,3 +1,13 @@
+## [0.107.40] - 23 décembre 2026
+
+### ⚡ Pointeurs de sous-modules (vague 2 de l'audit)
+- `HUB_base` 3.149.6 — vue Audit assemblée par fragments (sha256 vérifié), tokens HUBCSS vendorisés et 6 alias sans changement de rendu, test SSE VPN rendu indépendant de `wg`, `sync_version.py` insère en tête et entrées réordonnées, `copyToClipboard` dédoublonnée.
+- Gabarit `HUBapp_TEMPLATE_base` 2.44.5 — workflow de tests partiel, règle `.env.bak*`, commandes `/hub-on` `/hub-off` corrigées, épingles `hub-mcp` 0.17.2 et `APP_SOCLE_VERSION` 2.50.2.
+- `HUBCSS` 0.3.9 — artefact `tokens.css` seul, produit vers `dist/`.
+
+### ⚡ Outil de publication des versions
+- Complément de 0.107.39 : badges README/guide/profil resynchronisés sur 0.107.40 (0.107.39 n'avait pas exécuté `sync-parc-version.sh`).
+
 ## [0.107.39] - 23 décembre 2026
 
 ### ⚡ Pointeurs
