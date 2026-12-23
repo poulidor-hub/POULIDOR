@@ -1,3 +1,10 @@
+## [0.107.47] - 23 décembre 2026
+
+### ⚡ Skills T2 : la source des skills d'app devient le socle
+- `sync-app-skills.sh` : source basculée gabarit → `HUBsocle/.opencode/skills` (`HUBSOCLE_SKILLS_DIR`, alias `HUBAPP_TEMPLATE_DIR` conservé) ; liste alignée sur les 16 skills du socle.
+- Copie parc resynchronisée depuis le socle 2.51.0 (16 skills, `migrate-app-template` aux sémantiques T2 : MCP principal, pas de flotte).
+- Le pointeur HUBsocle 2.51.0 est porté dans cette release.
+
 ## [0.107.46] - 23 décembre 2026
 
 ### ⚡ Pointeur de sous-module
