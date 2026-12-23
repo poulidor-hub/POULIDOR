@@ -1,3 +1,9 @@
+## [0.107.44] - 23 décembre 2026
+
+### ⚡ Pointeurs de sous-modules (vague 2, fin)
+- `HUBsocle` 2.50.3 — badge README aligné.
+- `HUBCSS` 0.3.10 — gate de démo conditionnelle dans la CI (l'exemple vit hors du dépôt ; le runner saute avec un message clair).
+
 ## [0.107.43] - 23 décembre 2026
 
 ### ⚡ Branchement des gardes de version (vague 2, suite T3)
