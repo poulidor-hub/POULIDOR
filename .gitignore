@@ -41,6 +41,10 @@ docs/handover/
 /docs/campagne-flotte/REX-*.md
 docs/runbook-*.local.md
 
+# Données clients montées par les apps + archives locales : jamais suivies ni publiées
+/data/
+/APPS_archives/
+
 # Artefacts internes v3 — conservés localement, jamais publiés
 /docs/superpowers/
 /docs/plans/
