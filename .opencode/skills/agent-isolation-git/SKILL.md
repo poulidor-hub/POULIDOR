@@ -130,6 +130,24 @@ Usage : `agent_lock_acquire && { ... ; agent_lock_release; }` ou trap sur EXIT. 
 
 **Étape 3 — Travail** : `cd ".worktrees/_agents/$BRANCH_SLUG/"` → modifier, committer, pousser normalement — avec la discipline `git-test-hygiene` (état propre avant test, add ciblés, commits atomiques).
 
+**Garde OSS avant tout push (étape 3)** : le hook `pre-push` refuse un push qui apporte une valeur
+interdite (nom d'app cliente, de client, IP, hôte, adresse e-mail) dans un message de commit, une
+ligne ajoutée ou un chemin ajouté. L'apprendre au moment du push, c'est réécrire l'historique de la
+branche après coup : contrôler **en local, depuis le worktree**, juste avant `git push` — **exit 0 requis** :
+
+```bash
+bash <PARC>/scripts/oss-guard.sh scan-range "$HOME/.config/poulidor/oss-forbidden.txt" "origin/<branche>..HEAD" .
+```
+
+- `<PARC>` : racine du parc (checkout principal du méta), où vit la garde de référence — pas la copie
+  du worktree. `origin/<branche>` existe déjà : l'isolation pousse la branche vide.
+- **Exit 1** : valeur interdite (extrait masqué, jamais la valeur elle-même) → reformuler le message
+  du commit concerné (`git commit --amend` ou `git rebase -i origin/<branche>` : les commits de la
+  plage contrôlée ne sont pas encore sur le distant) ou corriger la ligne, puis **relancer le contrôle**.
+- **Exit 2** : fichier de motifs absent ou inutilisable — rien n'a été contrôlé : ne pas pousser,
+  signaler.
+- Relancer après chaque nouveau commit : le contrôle ne vaut que pour l'état contrôlé.
+
 **Étape 4 — Finalisation (merge vers main, SÉRIALISÉ)** : le **lock est tenu pendant TOUTE la durée** du merge + release-on-main + push.
 
 ```bash
@@ -174,8 +192,9 @@ agent_lock_release
 | Nettoyer le worktree sans retirer l'entrée registre | Entrée fantôme = fausse collision | Étape 5 systématique après étape 4 |
 | Ignorer un lock stale | Bloque tous les agents | Le forcer après 60s est obligatoire (helper ci-dessus) |
 | Committer sur la branche sans la repousser, puis merger `origin/<branche>` | Merge « already up to date » **sans le contenu** → release mensongère (incidents HUB_base 3.144.0 & 3.145.0 du 20/12/2026) | Garde étape 4 : `git merge-base --is-ancestor "$BRANCHE" "origin/$BRANCHE"` avant tout merge — sinon push la branche et reprendre |
+| Pousser sans contrôle local de la garde OSS | Push refusé par le hook `pre-push` en fin de tâche, pour un nom d'app dans un message de commit : commits déjà empilés, historique à réécrire après coup (cas réel 23/12/2026) | `oss-guard.sh scan-range` **depuis le worktree**, avant tout push, exit 0 requis (commande de l'étape 3) |
 
-**Red_flags (STOP)** : "Pas besoin de worktree, c'est petit" · "Je merge sans lock, plus rapide" · "Le registre, je l'ignore" · "Lock stale, j'attends" · "Je merge `origin/<branche>` sans vérifier que mon tip local y est". → Revenir à l'étape concernée, ordre strict.
+**Red_flags (STOP)** : "Pas besoin de worktree, c'est petit" · "Je merge sans lock, plus rapide" · "Le registre, je l'ignore" · "Lock stale, j'attends" · "Je merge `origin/<branche>` sans vérifier que mon tip local y est" · "La garde OSS, le hook s'en chargera au push". → Revenir à l'étape concernée, ordre strict.
 
 ## Non géré (v1)
 

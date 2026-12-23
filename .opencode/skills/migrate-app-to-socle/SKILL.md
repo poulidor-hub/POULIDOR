@@ -1,6 +1,6 @@
 ---
 name: migrate-app-to-socle
-description: Use when migrer une application existante de APPS/ vers le modèle app fine sur HUBsocle (vague B8), quand une app doit être « passée sur le socle », convertie à create_app(), purgée de ses modules transverses, rebâtie sur poulidor/socle-api, lors d'une release d'app après un bump de socle du parc, ou pour diagnostiquer un crash front post-migration (« useAuth must be used within an AuthProvider », AuthProvider forké vs socle, front mince).
+description: Use when migrer une application existante de APPS/ vers le modèle app fine sur HUBsocle (vague B8), quand une app doit être « passée sur le socle », convertie à create_app(), purgée de ses modules transverses, rebâtie sur poulidor/socle-api, pour diagnostiquer un crash front post-migration (« useAuth must be used within an AuthProvider », AuthProvider forké vs socle, front mince).
 ---
 
 # Migrer une app vers le socle (app fine)

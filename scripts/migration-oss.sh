@@ -107,5 +107,5 @@ git submodule foreach --recursive 'git fetch --quiet origin && git checkout -q m
 
 echo "== 5/5 Vérification =="
 echo "  ancien git conservé : .git.pre-oss-$STAMP (supprimez-le après validation)"
-echo "  Prochaine étape : ./hub.sh up-prod && ./hubctl doctor"
+echo "  Prochaine étape : ./hub.sh rebuild && ./hubctl doctor"
 echo "✅ Migration terminée — la routine officielle redevient : hubctl --prod update hub"
