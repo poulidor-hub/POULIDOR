@@ -1,3 +1,9 @@
+## [0.107.53] - 24 décembre 2026
+
+### ⚡ Pointeurs sous-modules — T5 suite et fin
+- `HUB_base` 3.153.0 — HUBCSS 0.5.0 vendorisé ; les 3 dernières variables (, , ) adoptent leurs tokens — plus aucune variable hors tokens sur les écrans VPN et Apps GitHub.
+- `HUBCSS` 0.5.0 — tokens `purple`/`purple-soft`/`muted-light` (valeurs = littéraux Hub) + consommation strong par 6 composants (badges 1,55→5,19 etc.).
+
 ## [0.107.52] - 23 décembre 2026
 
 ### ⚡ Pointeur sous-module — vague B T5
