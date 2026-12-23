@@ -35,11 +35,14 @@ scripts/campagne-flotte/rapport-campagne.*
 .openchamber/
 
 # Sessions agent + rapports clients : conservés localement, jamais publiés
-.superpowers/
 docs/migrationv1_rapport/
 docs/handover/
 /docs/campagne-flotte/REX-*.md
 docs/runbook-*.local.md
+
+# Données clients montées par les apps + archives locales : jamais suivies ni publiées
+/data/
+/APPS_archives/
 
 # Artefacts internes v3 — conservés localement, jamais publiés
 /docs/superpowers/
@@ -53,4 +56,3 @@ docs/runbook-*.local.md
 /docs/canvas-poulidor.html
 /docs/checklists/2026-09-26-campagne-reintegration.md
 /docs/guide-parc-poulidor.md
-build
