@@ -241,4 +241,29 @@ set -e
 doit_rendre "10 hors dépôt git" 1 "HUBAPP_TEMPLATE_DIR"
 pass "10 hors dépôt git : refus qui nomme les variables à fixer"
 
-pass "test_sync_app_skills : 12/12"
+# ── 11. un lien symbolique n'est pas une copie ──────────────────────────────
+rm -rf "$D/frontend-crud-page"
+ln -s "$G/frontend-crud-page" "$D/frontend-crud-page"
+run --check
+doit_rendre "11 --check cible en lien symbolique" 1 "frontend-crud-page" "lien symbolique"
+[ -L "$D/frontend-crud-page" ] || fail "--check a touché au lien symbolique (lecture seule)"
+run
+doit_rendre "11 sync cible en lien symbolique" 0
+[ ! -L "$D/frontend-crud-page" ] || fail "le lien symbolique subsiste après sync"
+identiques "$G" "$D"
+run --check
+doit_rendre "11 --check après sync" 0
+
+mv "$G/react-list-rendering" "$TMP/react-list-rendering.deplace"   # skill source en lien symbolique
+ln -s "$TMP/react-list-rendering.deplace" "$G/react-list-rendering"
+avant="$(empreinte "$D")"
+run
+doit_rendre "11bis sync source en lien symbolique" 1 "react-list-rendering" "source"
+[ "$(empreinte "$D")" = "$avant" ] || fail "écriture malgré une source en lien symbolique"
+rm "$G/react-list-rendering"
+mv "$TMP/react-list-rendering.deplace" "$G/react-list-rendering"   # source rétablie
+run --check
+doit_rendre "11 source rétablie" 0
+pass "11 lien symbolique : refusé comme source et comme cible ; le sync le remplace par une copie"
+
+pass "test_sync_app_skills : 13/13"
