@@ -1,3 +1,9 @@
+## [0.107.58] - 24 décembre 2026
+
+### ⚡ Pointeur sous-module + contrat session résiliente au socle
+- `HUBsocle` 2.52.0 — contrat « session résiliente » implémenté dans `AuthContext` (échec réseau ≠ déconnexion : backoff, single-flight, état reconnecting, file de rejeu ; seuls 401/403 explicites déconnectent) + nouveau skill `resilient-session` (17ᵉ) + `migrate-app-template` à jour. Les apps héritent via la dépendance socle (adoption à la demande).
+- `sync-app-skills.sh` : `resilient-session` ajouté à la liste ; copie parc resynchronisée (17 skills).
+
 ## [0.107.57] - 24 décembre 2026
 
 ### ⚡ Pointeur sous-module — sessions résilientes

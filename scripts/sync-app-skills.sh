@@ -49,7 +49,7 @@
 
 set -euo pipefail
 
-SKILLS=(verify-feature frontend-crud-page react-list-rendering badge-search-system backup-restore-ops deploy-troubleshoot cache-busting-deployment app-dependencies bulk-operations data-generate hub-m2m-communication hub-mcp-usage hub-notifications realtime-live-events release-sync migrate-app-template)
+SKILLS=(verify-feature frontend-crud-page react-list-rendering badge-search-system backup-restore-ops deploy-troubleshoot cache-busting-deployment app-dependencies bulk-operations data-generate hub-m2m-communication hub-mcp-usage hub-notifications realtime-live-events release-sync migrate-app-template resilient-session)
 
 info() { echo "   ℹ️  $*"; }
 ok()   { echo "✅ $*"; }
