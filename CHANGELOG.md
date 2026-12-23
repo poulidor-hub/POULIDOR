@@ -1,3 +1,9 @@
+## [0.107.54] - 24 décembre 2026
+
+### ⚡ Pointeurs sous-modules — calque de branding client
+- `HUB_base` 3.154.0 — calque de branding client (option A) : dossier `branding/` gitigné, `scripts/build-branding.sh` (tokens.client.css / favicon / logo avec replis défaut), `css/tokens.client.css` lié entre tokens et style ; e2e vérifié en prod de dev (écrasement bleu puis retour défaut, git resté propre).
+- `HUBCSS` 0.6.0 — calque client généré : `branding.example.json` + `tools/build-client-tokens.mjs` (garde de famille `--hub-color-*` + valeurs = couleurs CSS uniquement) + `npm run build:client` + `docs/BRANDING.md`.
+
 ## [0.107.53] - 24 décembre 2026
 
 ### ⚡ Pointeurs sous-modules — T5 suite et fin
