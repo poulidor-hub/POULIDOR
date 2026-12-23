@@ -461,7 +461,7 @@ simplement sans effet — suivez l'étape 4 ci-dessous pour re-servir le domaine
 via le mécanisme générique.
 
 ```bash
-./hub.sh up-prod                     # recréer si les images ont changé
+./hub.sh rebuild                     # build + up -d, sans git pull : recrée les conteneurs dont l'image a changé
 ./hubctl doctor                      # vérification complète
 ```
 
