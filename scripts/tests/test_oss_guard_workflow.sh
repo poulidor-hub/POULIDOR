@@ -143,5 +143,40 @@ git -C "$R" rm -q env.sh
 commit "nettoyage"
 pass "chemin personnel : le job échoue et nomme le fichier ; chemins d'exemple de la documentation acceptés"
 
+# ── Job coherence-release : branchement T3 de hubctl release check ───────────
+# (conception task-12 §3.2 : le contrôle approximatif « head -40 » cède la
+# place à « hubctl release check --all », informationnel en cette vague).
+COHERENCE="$(python3 - "$WORKFLOW" <<'EOF'
+import sys, yaml
+job = yaml.safe_load(open(sys.argv[1]))["jobs"]["coherence-release"]
+for s in job["steps"]:
+    if "run" not in s:
+        continue
+    c = "informationnel" if s.get("continue-on-error") is True else "bloquant"
+    print(f"{c}\t{s['run']}")
+EOF
+)"
+printf '%s\n' "$COHERENCE" | grep -qF 'hubctl_cli release check --all' \
+    || fail "coherence-release : le contrôle « hubctl release check --all » est absent"
+printf '%s\n' "$COHERENCE" | grep -F 'hubctl_cli release check --all' | grep -qF 'informationnel' \
+    || fail "coherence-release : le pas hubctl release check doit rester informationnel (continue-on-error: true)"
+printf '%s\n' "$COHERENCE" | grep -F 'hubctl_cli release check --all' | grep -qF 'bloquant' \
+    && fail "coherence-release : le pas hubctl release check ne doit pas être bloquant en cette vague"
+printf '%s\n' "$COHERENCE" | grep -qF 'head -40' \
+    && fail "coherence-release : l'ancien contrôle approximatif « head -40 » est encore présent"
+printf '%s\n' "$COHERENCE" | grep -qF 'pip install' \
+    || fail "coherence-release : hubctl doit être installé depuis le sous-module hubctl_src"
+printf '%s\n' "$COHERENCE" | grep -qF '160000' \
+    || fail "coherence-release : le contrôle des gitlinks de sous-modules doit être conservé"
+SUBMODULES="$(python3 - "$WORKFLOW" <<'EOF'
+import sys, yaml
+for s in yaml.safe_load(open(sys.argv[1]))["jobs"]["coherence-release"]["steps"]:
+    if s.get("uses", "").startswith("actions/checkout") and s.get("with", {}).get("submodules") == "recursive":
+        print("ok")
+EOF
+)"
+[ -n "$SUBMODULES" ] || fail "coherence-release : le checkout doit cloner les sous-modules (release check --all)"
+pass "coherence-release : hubctl release check --all informationnel, hubctl épinglé via hubctl_src, gitlinks conservés"
+
 echo ""
 echo "🎉 Tous les tests passent."

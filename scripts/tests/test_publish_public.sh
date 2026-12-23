@@ -22,7 +22,8 @@
 # Cas : 1 dry-run · 2 --yes, relance, rien à réécrire, --only · 3 commit
 # étranger · 4 garde OSS · 5 clone manquant (bootstrap) · 6 --verify · 7
 # fichier de motifs absent ou vide · 8 usage · 9 push refusé en cours de
-# route · 10 identité git absente · 11 post-contrôles de l'adaptation.
+# route · 10 identité git absente · 11 post-contrôles de l'adaptation ·
+# 12 cohérence des versions (hubctl release check --all).
 #
 # Toutes les valeurs interdites de ce test sont factices.
 set -euo pipefail
@@ -177,6 +178,18 @@ monde_neuf() {  # monde_neuf [urls-publiques | un-seul-sous-module] : composants
     mkdir -p "$ROOT/scripts" "$ROOT/.git/info"
     cp "$GARDE" "$ROOT/scripts/"                      # le script appelle <root>/scripts/oss-guard.sh
     echo scripts/ > "$ROOT/.git/info/exclude"         # jamais commité dans le méta de la fixture
+    # hubctl factice : le pré-vol du méta appelle « hubctl release check --all »
+    # (T3). Le stub journalise son argument et rend STUB_RC (0 par défaut).
+    printf '#!/usr/bin/env bash\necho "STUB $*" >> "%s/stub.log"\nexit ${STUB_RC:-0}\n' "$TMP" > "$ROOT/hubctl"
+    chmod +x "$ROOT/hubctl"
+    echo hubctl >> "$ROOT/.git/info/exclude"
+    # Le vérificateur (runbook) exige le badge « **POULIDOR** » à VERSION dans
+    # le README du méta public (durcissement de l'audit du 12/12/2026) —
+    # sync-parc-version.sh --check lit ce badge.
+    cat > "$ROOT/README.md" <<'EOF'
+# POULIDOR (fixture)
+| **POULIDOR** | ![version](https://img.shields.io/badge/version-0.0.1-blue) |
+EOF
     echo "0.0.1" > "$ROOT/VERSION"
     git -C "$ROOT" submodule add -q "$PRIVE/compA.git" compA
     if [ "${1:-}" = un-seul-sous-module ]; then
@@ -605,6 +618,34 @@ doit_refuser "11d manifest.json : URL ssh git@ d'une autre forge" "manifest.json
 inchange "11d aucun push sur aucun dépôt" "$AVANT" "$(publics)"
 propre 11d
 pass "11 post-contrôles : url = hors base publique, URL ssh git@, URL privée hors map dans manifest → refus, rien n'est poussé"
+
+# ══ 12. cohérence des versions : « hubctl release check --all » dans le pré-vol du méta (T3) ═══
+monde_neuf
+rm -f "$TMP/stub.log"
+lancer
+doit_accepter "12a dry-run avec hubctl stub OK"
+dans_sortie "12a" "hubctl release check --all"
+grep -qF "STUB release check --all" "$TMP/stub.log" || fail "12a : hubctl n'a pas reçu « release check --all »"
+inchange "12a dry-run : rien n'est poussé" "$(publics)" "$(publics)"
+propre 12a
+
+monde_neuf
+AVANT="$(publics)"
+export STUB_RC=1
+lancer --yes
+unset STUB_RC
+doit_refuser "12b hubctl en échec : publication refusée" "hubctl release check --all en échec" "avant tout push"
+inchange "12b aucun push sur aucun dépôt" "$AVANT" "$(publics)"
+propre 12b
+
+monde_neuf
+rm -f "$ROOT/hubctl"
+AVANT="$(publics)"
+lancer --yes
+doit_refuser "12c hubctl absent : refus clair" "hubctl introuvable"
+inchange "12c aucun push sur aucun dépôt" "$AVANT" "$(publics)"
+propre 12c
+pass "12 cohérence des versions : hubctl release check --all en pré-vol du méta ; échec ou absence → refus avant tout push"
 
 echo ""
 echo "🎉 Tous les tests passent."

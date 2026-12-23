@@ -66,14 +66,31 @@ jobs:
     name: VERSION / CHANGELOG cohérents
     runs-on: ubuntu-latest
     steps:
+      # Sous-modules clonés : release check --all les contrôle aussi (URLs de
+      # .gitmodules publiques — aucun secret requis).
       - uses: actions/checkout@v4
-      - name: L'entrée CHANGELOG en tête correspond à VERSION
-        run: |
-          v="$(cat VERSION)"
-          head -40 CHANGELOG.md | grep -q "## \[$v\]" \
-            || { echo "CHANGELOG: pas d'entrée [$v] en tête (VERSION=$v)"; exit 1; }
+        with:
+          submodules: recursive
 
-      - name: Sous-modules pointés (gitlinks dans l'index, sans cloner les sous-modules)
+      # hubctl installé depuis le sous-module que le méta a épinglé : la version
+      # qui contrôle est celle que le parc a validée (pas une version flottante).
+      - name: hubctl (sous-module hubctl_src)
+        run: pip install --no-cache-dir -e hubctl_src/hubctl_cli
+
+      # Remplace l'ancien contrôle approximatif « head -40 » par le contrôle
+      # complet C1–C8 et R1 (conception task-12 §3.2), sur le méta ET ses
+      # sous-modules. INFORMATIONNEL en cette vague : le mode par défaut rend
+      # l'ordre du CHANGELOG (C4) non bloquant, mais des constats bloquants
+      # subsistent hors ordre historique — badges README de sous-modules en
+      # retard (HUB_base, HUBsocle, HUBCSS) — à rattraper avant de retirer
+      # continue-on-error (conception §6, étapes 3 et 4 ; --strict est l'option
+      # durcie pour l'ordre, une fois l'historique réordonné). Les sorties
+      # restent visibles dans les logs.
+      - name: hubctl release check --all (informationnel)
+        continue-on-error: true
+        run: python3 -m hubctl_cli release check --all
+
+      - name: Sous-modules pointés (gitlinks dans l'index)
         run: |
           for s in HUB_base HUBsocle HUBapp_TEMPLATE_base HUBCSS hubctl_src hub-mcp; do
             git ls-files --stage -- "$s" | grep -q '^160000' \
