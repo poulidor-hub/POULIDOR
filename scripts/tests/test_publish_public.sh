@@ -177,6 +177,13 @@ monde_neuf() {  # monde_neuf [urls-publiques | un-seul-sous-module] : composants
     mkdir -p "$ROOT/scripts" "$ROOT/.git/info"
     cp "$GARDE" "$ROOT/scripts/"                      # le script appelle <root>/scripts/oss-guard.sh
     echo scripts/ > "$ROOT/.git/info/exclude"         # jamais commité dans le méta de la fixture
+    # Le vérificateur (runbook) exige le badge « **POULIDOR** » à VERSION dans
+    # le README du méta public (durcissement de l'audit du 12/12/2026) —
+    # sync-parc-version.sh --check lit ce badge.
+    cat > "$ROOT/README.md" <<'EOF'
+# POULIDOR (fixture)
+| **POULIDOR** | ![version](https://img.shields.io/badge/version-0.0.1-blue) |
+EOF
     echo "0.0.1" > "$ROOT/VERSION"
     git -C "$ROOT" submodule add -q "$PRIVE/compA.git" compA
     if [ "${1:-}" = un-seul-sous-module ]; then
