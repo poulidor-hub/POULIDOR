@@ -357,7 +357,31 @@ preparer() {  # preparer <rang> : tout le pré-vol d'un dépôt ; 0 s'il est pub
     esac
     GARDE[i]=✓
 
-    # 5. Ce qui sera poussé : origin/main, ou — pour le méta — origin/main plus
+    # 5. Cohérence des versions : « hubctl release check --all », lancé depuis
+    #    le checkout parc (source de vérité), couvre le méta ET ses sous-modules
+    #    (C1–C8 et R1 de la conception T3). L'ordre du CHANGELOG (C4) est
+    #    informationnel en mode par défaut ; tout autre constat en échec refuse
+    #    la publication avant tout push. Le méta seul déclenche ce contrôle :
+    #    --all couvre déjà tous les sous-modules.
+    if [ "$i" = "$META_RANG" ]; then
+        info "$lib : cohérence des versions — hubctl release check --all"
+        hubctl_bin="$ROOT/hubctl"
+        [ -x "$hubctl_bin" ] || hubctl_bin="$(command -v hubctl 2>/dev/null || true)"
+        if [ -z "$hubctl_bin" ]; then
+            refus "$lib : hubctl introuvable ($ROOT/hubctl ni PATH) — contrôle des versions impossible."
+            GARDE[i]=✗
+            return 1
+        fi
+        rc=0
+        (cd "$ROOT" && "$hubctl_bin" release check --all) || rc=$?
+        if [ "$rc" -ne 0 ]; then
+            refus "$lib : hubctl release check --all en échec (code $rc) — publication refusée avant tout push."
+            GARDE[i]=✗
+            return 1
+        fi
+    fi
+
+    # 6. Ce qui sera poussé : origin/main, ou — pour le méta — origin/main plus
     #    le commit d'adaptation, régénéré dans un worktree jetable.
     if [ "$i" = "$META_RANG" ]; then
         if ! adapter "$chemin" "$priv" "$lib"; then GARDE[i]=✗; return 1; fi
