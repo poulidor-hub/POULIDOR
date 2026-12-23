@@ -1,3 +1,8 @@
+## [0.107.42] - 23 décembre 2026
+
+### ⚡ Pointeurs de sous-modules (vague 2, branchement des gardes)
+- `HUB_base` 3.149.7, gabarit 2.44.6, `hubctl` 0.36.1 — job `version-sync` dans les CI des trois dépôts : cohérence VERSION/CHANGELOG/badge bloquante, ordre informationnel.
+
 ## [0.107.41] - 23 décembre 2026
 
 ### ⚡ Pointeur de sous-module (vague 2, chantier T3)
