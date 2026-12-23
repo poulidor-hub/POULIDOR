@@ -130,6 +130,7 @@ jour locales se poussent vers votre propre dépôt privé (`origin`), jamais ver
 La documentation complète du parc vit dans ce dépôt : [`docs/guide-hub/`](docs/guide-hub/presentation.html)
 (presentation, installation, hubctl, ateliers…), plus les guides embarqués dans chaque
 composant (`HUB_base/docs/`, gabarit, hubctl).
+Index de tous les documents suivis, chemin et objet par thème : [`docs/README.md`](docs/README.md).
 
 | |
 |---|
