@@ -1,3 +1,8 @@
+## [0.107.48] - 23 décembre 2026
+
+### ⚡ Pointeur de sous-module (vague 2, suite T2)
+- Gabarit `HUBapp_TEMPLATE_base` 2.45.0 — cibles `sync-skills` / `sync-skills-check` depuis le socle (source de vérité des skills d'app), `migrate-app-template` aux sémantiques T2 dans le miroir.
+
 ## [0.107.47] - 23 décembre 2026
 
 ### ⚡ Skills T2 : la source des skills d'app devient le socle
