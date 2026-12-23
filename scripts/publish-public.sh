@@ -116,8 +116,8 @@ hub-mcp hub-mcp component
 POULIDOR POULIDOR meta}"
 
 # ── Racine du checkout parc ──────────────────────────────────────────────────
+dossier_script="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [ -z "$ROOT" ]; then
-    dossier_script="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
     ROOT="$(git -C "$dossier_script" rev-parse --show-toplevel 2>/dev/null)" \
         || { refus "hors dépôt git : indiquer la racine du checkout parc (--root <dir>)."; exit 1; }
 elif [ ! -d "$ROOT" ]; then
@@ -565,6 +565,8 @@ verifier() {
     for verdict in "${licence_verdicts[@]}"; do
         composant="${verdict%%:*}"
         attendu="${verdict##*:}"
+        # Composant absent du méta publié (fork, fixture) : rien à exiger.
+        [ -e "$v/$composant" ] || continue
         lic_file="$v/$composant/LICENSE"
         if [ ! -f "$lic_file" ]; then
             refus "vérification : LICENSE absent du composant public $composant."
