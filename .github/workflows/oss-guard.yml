@@ -80,7 +80,7 @@ jobs:
           readme = open('README.md', encoding='utf-8').read()
           changelog = open('CHANGELOG.md', encoding='utf-8').read()
           errors = []
-          if f'badges.io/badge/version-{version}-' not in readme:
+          if f'shields.io/badge/version-{version}-' not in readme:
               errors.append(f'badge README ≠ VERSION ({version})')
           m = re.search(r'^## \[([^\]]+)\]', changelog, re.M)
           if not m:
