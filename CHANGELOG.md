@@ -1,3 +1,21 @@
+## [0.107.38] - 23 décembre 2026
+
+### ⚡ Sécurité et hygiène du méta-dépôt
+- `.gitignore` : `/data/` et `/APPS_archives/` ignorés, règles dupliquées retirées.
+- Skill `agent-isolation-git` : contrôle local de la garde OSS avant push.
+
+### ⚡ Consignes des agents
+- `/hub-on` et `/hub-off` écrivent la bonne clé (`mcp.servers.hub.disabled`) ; commande inexistante corrigée dans `docs/ops/mise-a-jour.md` et `scripts/migration-oss.sh`.
+- Index des documents suivis : `docs/README.md`, relié depuis le README.
+- Skills `migrate-app-template` (979 → 149 lignes, plus aucun chemin cassé) et `create-hub-app` corrigés ; description de `migrate-app-to-socle` sans recouvrement.
+- `hub-ecosystem` réécrit (134 lignes vérifiées) ; copie parc des 7 skills d'app depuis le gabarit ; `scripts/sync-app-skills.sh` avec tests et contrôle de dérive.
+
+### ⚡ Pointeurs de sous-modules
+- `HUB_base` 3.149.4 — workflow de tests à chaque push.
+- `hubctl` 0.35.5 — `mcp` épinglé sous 2.0, purge des espaces `debug-*`, CI, retrait d'`animations/`.
+- `hub-mcp` 0.17.2 — `httpx` déclaré.
+- Gabarit `HUBapp_TEMPLATE_base` 2.44.4 — workflow de tests partiel (60 tests sans le socle), règle `.env.bak*`.
+
 ## [0.107.37] - 22 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.149.3 — chip Socle : lecture .env en repli sans host_path
