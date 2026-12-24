@@ -65,7 +65,10 @@
   Chaque app du socle déclare sa version via <code>APP_SOCLE_VERSION</code>
   (<code>./hubctl socle status</code> = drift de la flotte). Les apps « fines »
   naissent du socle via <code>python3 HUBsocle/INITIALISE.py</code> ; les apps
-  plus anciennes restent des forks du template.</p>
+  plus anciennes restent des forks du template. Le socle est aussi la
+  <strong>source de vérité des skills d'app</strong>
+  (<code>.opencode/skills/</code>) : le gabarit et les apps gardent une copie
+  resynchronisée par <code>make sync-skills</code>.</p>
 
   <h2>Production vs Atelier</h2>
   <table>

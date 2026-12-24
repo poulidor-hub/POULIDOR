@@ -58,7 +58,11 @@
   par l'utilisateur à chaque app.</span></span> signés (RSA), vérifiés par les
   apps via <span class="term">JWKS<span class="tip">Clés publiques exposées par
   le Hub.</span></span> — zéro couplage, chaque app reste autonome. Le Hub gère
-  aussi les utilisateurs, les rôles par app et les demandes de compte.
+  aussi les utilisateurs, les rôles par app et les demandes de compte. La
+  session est <strong>résiliente</strong> : un redémarrage du Hub ou de l'app
+  (échec réseau du renouvellement du jeton) ne déconnecte pas l'utilisateur —
+  le client réessaie et rejoue les requêtes en attente ; seuls un jeton révoqué
+  ou expiré (refus 401/403 explicite) déconnecte.
   <strong>Voir :</strong> <code>HUB_base/docs/GUIDE_ADMIN.md</code>,
   <code>HUB_base/docs/ARCHITECTURE.md</code>.</p>
 
@@ -196,7 +200,8 @@
   strictes), design system <strong>HUBCSS</strong> partagé, serveur MCP pour
   piloter le Hub depuis un assistant IA, et skills opencode embarqués
   (<code>release-on-main</code>, <code>create-hub-app</code>,
-  <code>vault-manager</code>…).
+  <code>vault-manager</code>…) — ceux des apps ont pour source de vérité le
+  socle (<code>make sync-skills</code>).
   <strong>Voir :</strong> <code>docs/guide-developpement-template.md</code>,
   <code>HUBapp_TEMPLATE_base/docs/HUB_MCP.md</code>.</p>
 
