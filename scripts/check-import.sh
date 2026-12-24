@@ -81,6 +81,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PARC_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PARC_ROOT" || { echo "PARC_ROOT injoignable : $PARC_ROOT" >&2; exit 2; }
 
+# Org officielle du parc et URL du méta, dérivées du checkout courant (l'org
+# interne d'un checkout interne, l'org publique d'un clone public — cf.
+# scripts/lib/official-org.sh) ; contournements POULIDOR_OFFICIAL_ORG et
+# POULIDOR_META_URL.
+# shellcheck source=scripts/lib/official-org.sh
+source "$SCRIPT_DIR/lib/official-org.sh"
+
 echo "${C_BOLD}${C_CYAN}POULIDOR — Diagnostic d'import${C_NC} ($(date '+%Y-%m-%d %H:%M:%S'))"
 info "PARC_ROOT = $PARC_ROOT"
 
@@ -135,13 +142,18 @@ section_s1() {
 
     # Accès GitHub (SSH ou HTTPS) : les sous-modules sont en HTTPS ; un déploiement
     # par clé de déploiement garde l'accès SSH. Tant que les dépôts sont privés,
-    # l'HTTPS exige un gestionnaire d'identifiants configuré sur le poste.
-    local acces_ssh=0 acces_https=0
+    # l'HTTPS exige un gestionnaire d'identifiants configuré sur le poste. Le
+    # dépôt sondé est celui du checkout (org dérivée du remote origin) : org
+    # interne en interne, org publique sur un clone public.
+    local acces_ssh=0 acces_https=0 probe_url
     if ssh -o BatchMode=yes -o ConnectTimeout=3 -T git@github.com 2>&1 | grep -qi "successfully authenticated"; then
         acces_ssh=1
     fi
+    probe_url="$(official_meta_url)" \
+        || probe_url="https://github.com/POULIDOR-Audit-Developpement/POULIDOR.git"
+    info "sonde HTTPS : $probe_url"
     if GIT_TERMINAL_PROMPT=0 timeout 15 git ls-remote --exit-code \
-            https://github.com/POULIDOR-Audit-Developpement/POULIDOR.git HEAD >/dev/null 2>&1; then
+            "$probe_url" HEAD >/dev/null 2>&1; then
         acces_https=1
     fi
     if [ "$acces_ssh" -eq 1 ] && [ "$acces_https" -eq 1 ]; then

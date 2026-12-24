@@ -108,7 +108,9 @@ stub_hubctl "$CLONE"
 vide_log
 invoquer "$CLONE" "$SHA_0718" refs/heads/main "$SHA_0717"
 doit_accepter "3 release vers main, hubctl OK" "release check" "OK"
-grep -qF "STUB release check" "$STUB_LOG" || fail "3 : le stub hubctl n'a pas reçu « release check »"
+# --root explicite : sans lui, le wrapper ./hubctl (qui se place dans
+# hubctl_src) ferait contrôler hubctl_src au lieu du dépôt poussé.
+grep -qF "STUB release check --root $CLONE" "$STUB_LOG" || fail "3 : le stub hubctl n'a pas reçu « release check --root <dépôt poussé> » — $(cat "$STUB_LOG")"
 
 vide_log
 invoquer "$CLONE" "$SHA_0718" refs/heads/main "$SHA_0717" 1

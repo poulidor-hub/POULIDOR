@@ -47,9 +47,10 @@
     <tr><td><code>make test-seq</code></td><td>Tests <code>pytest</code> séquentiels (mise au point des tests instables ou dépendants de l'ordre).</td></tr>
     <tr><td><code>make test-cov</code></td><td>Tests parallèles avec rapport de couverture HTML (hôte).</td></tr>
     <tr><td><code>make test-docker</code></td><td>Tests dans une stack de test isolée (projet compose <code>pouly-test</code>) : les tests sont copiés dans le conteneur <code>hub-api</code> de cette stack.</td></tr>
+    <tr><td><code>make test-front</code></td><td>Tests front autonomes sur l'hôte (Node ≥ 18, aucune dépendance) : chaque fichier <code>frontend/tests/*.mjs</code> est exécutable tel quel, sortie 1 au premier échec.</td></tr>
     <tr><td><code>make db-pgss-enable</code></td><td>Crée l'extension <code>pg_stat_statements</code> sur la base du Hub (une fois, idempotent) — observabilité des requêtes.</td></tr>
   </table>
-  <p>Le Makefile du hub compte 11 cibles : 6 d'exploitation + 4 de tests + 1 d'observabilité de la base.</p>
+  <p>Le Makefile du hub compte 12 cibles : 6 d'exploitation + 5 de tests + 1 d'observabilité de la base (<code>db-pgss-enable</code>).</p>
 
   <h2>Le <code>Makefile</code> d'app</h2>
   <p>Valable pour chaque app dans <code>APPS/</code>, hérité de

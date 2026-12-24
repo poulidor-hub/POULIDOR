@@ -373,7 +373,11 @@ preparer() {  # preparer <rang> : tout le pré-vol d'un dépôt ; 0 s'il est pub
             return 1
         fi
         rc=0
-        (cd "$ROOT" && "$hubctl_bin" release check --all) || rc=$?
+        # --root explicite : le wrapper ./hubctl se place dans hubctl_src avant
+        # d'exécuter la CLI, et release check dérive alors sa racine du
+        # répertoire courant — sans --root, « --all » ne contrôlerait que
+        # hubctl_src, pas le méta ni les autres sous-modules.
+        (cd "$ROOT" && "$hubctl_bin" release check --all --root "$ROOT") || rc=$?
         if [ "$rc" -ne 0 ]; then
             refus "$lib : hubctl release check --all en échec (code $rc) — publication refusée avant tout push."
             GARDE[i]=✗

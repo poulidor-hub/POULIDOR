@@ -625,7 +625,10 @@ rm -f "$TMP/stub.log"
 lancer
 doit_accepter "12a dry-run avec hubctl stub OK"
 dans_sortie "12a" "hubctl release check --all"
-grep -qF "STUB release check --all" "$TMP/stub.log" || fail "12a : hubctl n'a pas reçu « release check --all »"
+# --root explicite : sans lui, le wrapper ./hubctl (qui se place dans
+# hubctl_src) ferait contrôler hubctl_src seul, pas le méta ni les autres
+# sous-modules.
+grep -qF "STUB release check --all --root $ROOT" "$TMP/stub.log" || fail "12a : hubctl n'a pas reçu « release check --all --root <parc> » — sortie : $(cat "$TMP/stub.log")"
 inchange "12a dry-run : rien n'est poussé" "$(publics)" "$(publics)"
 propre 12a
 

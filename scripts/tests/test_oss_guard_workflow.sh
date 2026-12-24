@@ -143,40 +143,63 @@ git -C "$R" rm -q env.sh
 commit "nettoyage"
 pass "chemin personnel : le job échoue et nomme le fichier ; chemins d'exemple de la documentation acceptés"
 
-# ── Job coherence-release : branchement T3 de hubctl release check ───────────
-# (conception task-12 §3.2 : le contrôle approximatif « head -40 » cède la
-# place à « hubctl release check --all », informationnel en cette vague).
+# ── Job coherence-release : contrôle du MÉTA SEUL dans la CI publique ────────
+# (ea7092e : les sous-modules sont privés, inaccessibles au token par défaut
+# du runner — le méta se contrôle seul ici, les composants dans leurs propres
+# CI. Le contrôle complet « release check --all » des 7 dépôts vit dans le
+# pré-vol de publish-public.sh et le hook pre-push version-guard, couverts
+# par leurs propres tests.)
 COHERENCE="$(python3 - "$WORKFLOW" <<'EOF'
 import sys, yaml
 job = yaml.safe_load(open(sys.argv[1]))["jobs"]["coherence-release"]
 for s in job["steps"]:
     if "run" not in s:
         continue
-    c = "informationnel" if s.get("continue-on-error") is True else "bloquant"
-    print(f"{c}\t{s['run']}")
+    print(s["run"])
 EOF
 )"
-printf '%s\n' "$COHERENCE" | grep -qF 'hubctl_cli release check --all' \
-    || fail "coherence-release : le contrôle « hubctl release check --all » est absent"
-printf '%s\n' "$COHERENCE" | grep -F 'hubctl_cli release check --all' | grep -qF 'informationnel' \
-    || fail "coherence-release : le pas hubctl release check doit rester informationnel (continue-on-error: true)"
-printf '%s\n' "$COHERENCE" | grep -F 'hubctl_cli release check --all' | grep -qF 'bloquant' \
-    && fail "coherence-release : le pas hubctl release check ne doit pas être bloquant en cette vague"
+printf '%s\n' "$COHERENCE" | grep -qF 'shields.io/badge/version-' \
+    || fail "coherence-release : le contrôle VERSION == badge README est absent"
+printf '%s\n' "$COHERENCE" | grep -qF 'CHANGELOG' \
+    || fail "coherence-release : la tête du CHANGELOG n'est pas confrontée à VERSION"
 printf '%s\n' "$COHERENCE" | grep -qF 'head -40' \
     && fail "coherence-release : l'ancien contrôle approximatif « head -40 » est encore présent"
-printf '%s\n' "$COHERENCE" | grep -qF 'pip install' \
-    || fail "coherence-release : hubctl doit être installé depuis le sous-module hubctl_src"
-printf '%s\n' "$COHERENCE" | grep -qF '160000' \
-    || fail "coherence-release : le contrôle des gitlinks de sous-modules doit être conservé"
+printf '%s\n' "$COHERENCE" | grep -qE 'hubctl.{0,40}release check' \
+    && fail "coherence-release : la CI publique ne lance pas hubctl release check (sous-modules privés — ea7092e) ; le contrôle complet des 7 dépôts vit dans publish-public.sh et le hook pre-push version-guard"
 SUBMODULES="$(python3 - "$WORKFLOW" <<'EOF'
 import sys, yaml
 for s in yaml.safe_load(open(sys.argv[1]))["jobs"]["coherence-release"]["steps"]:
-    if s.get("uses", "").startswith("actions/checkout") and s.get("with", {}).get("submodules") == "recursive":
+    if s.get("uses", "").startswith("actions/checkout") and s.get("with", {}).get("submodules"):
         print("ok")
 EOF
 )"
-[ -n "$SUBMODULES" ] || fail "coherence-release : le checkout doit cloner les sous-modules (release check --all)"
-pass "coherence-release : hubctl release check --all informationnel, hubctl épinglé via hubctl_src, gitlinks conservés"
+[ -z "$SUBMODULES" ] || fail "coherence-release : le checkout ne doit pas cloner les sous-modules (privés, inaccessibles au runner — ea7092e)"
+
+# Le pas, exécuté comme GitHub Actions sur un méta factice : aligné → passe ;
+# badge en retard → échec nommé en ::error.
+R2="$TMP/meta-coherence"
+git init -q -b main "$R2"
+git -C "$R2" config user.email test@example.org
+git -C "$R2" config user.name test
+printf '1.2.3\n' > "$R2/VERSION"
+printf '# PARC\n![version](https://img.shields.io/badge/version-1.2.3-blue)\n' > "$R2/README.md"
+printf '## [1.2.3] - 24 décembre 2026\n\n### ⚡ t\n- puce\n' > "$R2/CHANGELOG.md"
+git -C "$R2" add -A
+git -C "$R2" commit -qm "init méta factice"
+set +e
+OUT="$(cd "$R2" && "$BASH_BIN" --noprofile --norc -eo pipefail -c "$COHERENCE" 2>&1)"; RC=$?
+set -e
+[ "$RC" -eq 0 ] || fail "méta aligné : le pas coherence-release devrait réussir — sortie : $OUT"
+sed -i 's/version-1.2.3-blue/version-1.2.2-blue/' "$R2/README.md"
+git -C "$R2" add -A
+git -C "$R2" commit -qm "badge en retard"
+set +e
+OUT="$(cd "$R2" && "$BASH_BIN" --noprofile --norc -eo pipefail -c "$COHERENCE" 2>&1)"; RC=$?
+set -e
+[ "$RC" -ne 0 ] || fail "badge en retard : le pas coherence-release devrait échouer — sortie : $OUT"
+printf '%s\n' "$OUT" | grep -q '::error' \
+    || fail "badge en retard : le refus doit être signalé en ::error — sortie : $OUT"
+pass "coherence-release : méta seul (sous-modules privés exclus), VERSION == badge == tête du CHANGELOG, refus en ::error"
 
 echo ""
 echo "🎉 Tous les tests passent."

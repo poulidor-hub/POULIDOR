@@ -22,7 +22,8 @@
 #
 # Récupération du script depuis un déploiement existant (pas besoin de merge) :
 #   git fetch origin && git show origin/main:scripts/migration-oss.sh > scripts/migration-oss.sh
-# (ou après publication publique : curl -fsSL https://raw.githubusercontent.com/POULIDOR-Audit-Developpement/POULIDOR/main/scripts/migration-oss.sh)
+# (ou, depuis l'org qui héberge le dépôt suivi — org interne ou org publique :
+#  curl -fsSL https://raw.githubusercontent.com/<org>/POULIDOR/main/scripts/migration-oss.sh)
 #
 # Usage : bash scripts/migration-oss.sh [--url <URL_méta>] [--yes]
 set -euo pipefail
@@ -38,10 +39,22 @@ done
 command -v git >/dev/null || { echo "git requis"; exit 1; }
 [ -d ".git" ] || { echo "Exécutez à la racine du déploiement (dossier contenant .git)."; exit 1; }
 
-# Priorité à l'authentification déjà en place : URL origin existante > --url > HTTPS défaut
+# Priorité à l'authentification déjà en place : URL origin existante > --url >
+# HTTPS défaut. Ce défaut se dérive du dépôt courant : org des sous-modules du
+# .gitmodules (org interne d'un déploiement interne, org publique d'un clone
+# public — cf. scripts/lib/official-org.sh) ; l'override --url couvre les cas
+# exotiques, et sans dérivation possible l'org interne reste par défaut.
+# shellcheck source=scripts/lib/official-org.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/official-org.sh"
 OLD_URL="$(git config --get remote.origin.url 2>/dev/null || echo '')"
 [ -z "$URL" ] && [ -n "$OLD_URL" ] && URL="$OLD_URL"
-[ -z "$URL" ] && URL="https://github.com/POULIDOR-Audit-Developpement/POULIDOR.git"
+if [ -z "$URL" ]; then
+    if org="$(official_org)"; then
+        URL="https://github.com/${org}/POULIDOR.git"
+    else
+        URL="https://github.com/POULIDOR-Audit-Developpement/POULIDOR.git"
+    fi
+fi
 BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo main)"
 BRANCH="${BRANCH:-main}"
 
