@@ -1,3 +1,18 @@
+## [0.107.62] - 24 décembre 2026
+
+### ⚡ Pointeurs sous-modules — corrections avant publication publique
+- `HUB_base` 3.159.1 — garde « démon trop ancien » du rebuild réellement effective (202 muet refusé et job annulé ; 502 limité aux refus de validation), valeurs par défaut du calque de personnalisation générées à l'image + `/branding/*` en 404 net avec cache 7 j, session résiliente du Hub bornée au contrat (7 essais de refresh, file de rejeu 2 min, 429 transitoire, déconnexion canonique au retry), pile de test Docker isolée des secrets de production, cause racine du test SSE instable, badge README synchronisé et contrôlé par sync_version.py. Détails : CHANGELOG HUB_base 3.159.1.
+- `HUBsocle` 2.52.1 — contrat de session : un refus du lancement HUB ne déconnecte plus (403 → retour au Hub sans `action=logout`), expiration au chargement passée par le refresh token, renouvellement proactif pour les onglets sans refresh token, multi-onglets et timers corrigés, et suite versionnée du contrat (47 scénarios, `node --test`, job CI `frontend-session`). Détails : CHANGELOG HUBsocle 2.52.1.
+- `HUBCSS` 0.6.1 — le calque client n'écrase plus le thème sombre (bloc clair sous `:root:not([data-theme="dark"])`), 26 tests (11 avant), `npm test` en CI avec contrôle du manifest, doc BRANDING.md/HOW2USE.md et note de montée de version pour les apps. Détails : CHANGELOG HUBCSS 0.6.1.
+- `hubctl_src` 0.37.2 — `pg_service` sans `APP_SLUG` (convention du compose, deux écritures), secrets du compose résolu jamais journalisés (`config --no-interpolate --no-env-resolution`, stdout privé), dumps 0600 et dossiers 0700, `hubctl --version`. Détails : CHANGELOG hubctl 0.37.2.
+- `HUBapp_TEMPLATE_base` 2.46.1 — **rattrapage du pointeur** (l'entrée 0.107.60 annonçait 2.46.0, le pointeur était resté à 2.45.0) : vérité du CHANGELOG, `sync-skills` élargi au cas `APPS/<app>`, test de pin socle dynamique, miroir des skills resynchronisé, catalogue `docs/HUB_MCP.md` complet 66/66, badge README synchronisé par bump_version.py, lockfile npm régénéré. Détails : CHANGELOG gabarit 2.46.1.
+- **Documentation du parc alignée sur les composants et la publication** : guide hubctl (menu, synopsis, rebuild, rollback, release), cibles make (gabarit et Hub), runbook ops (reconstruire une app, gardes de version, publier sur le canal public), guide de développement (session résiliente, skills d'app depuis le socle), pages Présentation/Architecture/Installation, SECURITY.md liée aux dépôts publics, cheatsheet dev.
+- Skills du méta resynchronisés depuis le socle : `resilient-session`, `hub-mcp-usage` (catalogue réel et profils everyday/support/full), `migrate-app-template`.
+- `sync-app-skills.sh` et son test alignés sur les 17 skills du socle (`resilient-session` manquait — test rouge sur main) ; test oss-guard-workflow aligné sur le job CI actuel.
+- Lib `scripts/lib/official-org.sh` : l'organisation GitHub officielle se dérive du checkout (contournement `POULIDOR_OFFICIAL_ORG`) — fork-remotes, migration-oss, install_runner_ci et check-import utilisables tels quels sur un clone public.
+- `release check` contrôle le dépôt visé : `--root` explicite dans le pré-vol de `publish-public.sh` (les 7 dépôts au lieu de hubctl_src seul) et dans le hook pre-push version-guard.
+- Guide public : slug de l'app pilote retiré, décompte d'applications véridique, cible `make test-front` du Hub documentée.
+
 ## [0.107.61] - 24 décembre 2026
 
 ### ⚡ Pointeur sous-module — echarts à la demande

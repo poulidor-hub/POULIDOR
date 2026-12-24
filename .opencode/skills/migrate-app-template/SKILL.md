@@ -66,8 +66,9 @@ destinataire, jamais de boucle sur `APPS/*` :
   ; cible : `${APP_SKILLS_DEST:-<méta>/.opencode/skills}`.
 - **une app demandeuse** : `APP_SKILLS_DEST="$APP/.opencode/skills" bash scripts/sync-app-skills.sh`.
 
-Cohérence après copie : `skills.lock.json` s'il existe, sinon `diff -rq` par skill puis `--check` (doit
-rendre 0). Le reste de `.opencode/` (`.opencode/agent/`, `.opencode/plugins/hub.ts`, `.opencode/command/`)
+Cohérence après copie : `bash scripts/sync-app-skills.sh --check` — un `diff -r` par skill, sortie 0 si
+identique, 1 sinon (aucun fichier de verrouillage des skills n'existe). Le reste de `.opencode/`
+(`.opencode/agent/`, `.opencode/plugins/hub.ts`, `.opencode/command/`)
 est hors du périmètre du script ; `plugins/hub.ts` a pour source de vérité le gabarit.
 
 ## 4. Socle épinglé
