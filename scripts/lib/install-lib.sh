@@ -257,6 +257,7 @@ render_unit() {  # render_unit <fichier-unit> : unit rendue sur stdout ; 1 si re
              -e "s|@PARC_ROOT@|$ROOT_DIR|g" \
              -e "s|@DOCKER_GATEWAY@|$gw|g" \
              -e "s|@REPAIR_ONCALENDAR@|$(repair_oncalendar)|g" \
+             -e "s|@VERIFY_ONCALENDAR@|$(verify_oncalendar)|g" \
              "$origin")"; then
         warn "Rendu de l'unit impossible — $unit ignoré (relancer ./install.sh)" >&2
         return 1
@@ -276,6 +277,18 @@ repair_oncalendar() {  # horaire du cycle nocturne : REPAIR_TIMER_ONELINER (env 
         oncal="$(grep -E '^REPAIR_TIMER_ONELINER=' "$ROOT_DIR/HUB_base/.env" 2>/dev/null | tail -n1 | cut -d= -f2-)"
     fi
     printf '%s' "${oncal:-*-*-* 04:30:00}"
+}
+
+verify_oncalendar() {  # test hebdo de restaurabilité : VERIFY_TIMER_ONELINER (env ou .env du Hub) sinon dimanche 03:30
+    # Miroir bash de _verify_oncalendar() (hubctl_cli/actions.py) — même clé
+    # .env, même défaut : les deux renderers (installeur / hubctl init) doivent
+    # produire la même unité (constat labo public-zero 24/12/2026 : render_unit
+    # ne connaissait pas @VERIFY_ONCALENDAR@ → timer verify jamais posé).
+    local oncal="${VERIFY_TIMER_ONELINER:-}"
+    if [ -z "$oncal" ] && [ -f "$ROOT_DIR/HUB_base/.env" ]; then
+        oncal="$(grep -E '^VERIFY_TIMER_ONELINER=' "$ROOT_DIR/HUB_base/.env" 2>/dev/null | tail -n1 | cut -d= -f2-)"
+    fi
+    printf '%s' "${oncal:-Sun *-*-* 03:30}"
 }
 
 install_host_service() {  # install_host_service <nom[.service|.timer]> : 0 si l'unité est posée et activée
