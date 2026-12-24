@@ -23,8 +23,11 @@
 # Options :
 #   --sub <nom>=<url>   fork explicite d'un sous-module dont le repo forké porte
 #                       un autre nom (ex. HUB_base=git@github.com:<org>/HUB.git).
-#                       Répétable. Sans mapping, l'org du fork remplace
-#                       POULIDOR-Audit-Developpement dans l'URL officielle.
+#                       Répétable. Sans mapping, l'org du fork remplace l'org
+#                       officielle du parc dans l'URL de chaque sous-module
+#                       (org dérivée du remote origin du checkout — org interne
+#                       en interne, org publique sur un clone public ;
+#                       POULIDOR_OFFICIAL_ORG pour forcer).
 #   --check             rapport seul : aucune modification
 #   --dry-run           affiche les changements sans les appliquer
 #   --pull-upstream     rapatrie l'amont officiel : sous-modules d'abord, puis
@@ -52,13 +55,14 @@ set -euo pipefail
 case "${BASH_SOURCE[0]}" in */*) dossier="${BASH_SOURCE[0]%/*}" ;; *) dossier="." ;; esac
 # shellcheck source=scripts/lib/url-scheme.sh
 source "$dossier/lib/url-scheme.sh"
+# shellcheck source=scripts/lib/official-org.sh
+source "$dossier/lib/official-org.sh"
 
-OFFICIAL_ORG="POULIDOR-Audit-Developpement"
 FORK_URL=""
 CHECK=0; DRYRUN=0; PULL_UPSTREAM=0; SKIP_SUBMODULES=0; YES=0
 declare -A SUB_MAP=()
 
-usage_die() { sed -n '7,45p' "$0"; exit 1; }
+usage_die() { sed -n '7,50p' "$0"; exit 1; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -103,6 +107,12 @@ FORK_ORG=$(basename "$(dirname "${FORK_CHEMIN%.git}")")
 # L'upstream officiel du méta = l'ancienne origin si elle pointe l'org officielle.
 CUR_ORIGIN=$(git remote get-url origin)
 UPSTREAM_META="$CUR_ORIGIN"
+
+# L'org officielle du parc : celle du dépôt d'où CE checkout provient — l'org
+# interne sur un checkout interne, l'org publique sur un clone public (cf.
+# scripts/lib/official-org.sh). Contournement : POULIDOR_OFFICIAL_ORG. Sans
+# dérivation possible, le défaut historique (org interne) reste.
+OFFICIAL_ORG="$(official_org)" || OFFICIAL_ORG="POULIDOR-Audit-Developpement"
 
 apply_or_note() {
   local label="$1"; shift

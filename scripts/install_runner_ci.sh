@@ -27,11 +27,25 @@ warn() { echo -e "  ${YELLOW}⚠${NC} $1"; }
 err()  { echo -e "  ${RED}✗${NC} $1"; exit 1; }
 
 DRY_RUN="${DRY_RUN:-false}"
-RUNNER_USER="${SUDO_USER:-$USER}"
+RUNNER_USER="${SUDO_USER:-${USER:-$(id -un 2>/dev/null || true)}}"
 RUNNER_DIR="/opt/actions-runner"
 LABELS="${LABELS:-POULIDOR}"
 HUB_DB_CONTAINER="${HUB_DB_CONTAINER:-hub-db}"
-REPO_SLUG="${REPO_SLUG:-POULIDOR-Audit-Developpement/POULIDOR}"
+# Dépôt ciblé : dérivé du remote origin du checkout (org interne sur un
+# checkout interne, org publique sur un clone public — cf.
+# scripts/lib/official-org.sh). Overrides : --repo / REPO_SLUG. Sans
+# dérivation possible (hors dépôt, remote non GitHub), l'org interne reste.
+# shellcheck source=scripts/lib/official-org.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/official-org.sh"
+default_repo_slug() {
+    local url org racine
+    racine="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    url="$(git -C "$racine" config --get remote.origin.url 2>/dev/null || true)"
+    [ -n "$url" ] || return 1
+    org="$(org_of "$url")" || return 1
+    printf '%s/%s\n' "$org" "$(basename "${url%.git}")"
+}
+REPO_SLUG="${REPO_SLUG:-$(default_repo_slug || echo "POULIDOR-Audit-Developpement/POULIDOR")}"
 FALLBACK_VERSION="2.337.0"
 
 run_cmd() { if [ "$DRY_RUN" = true ]; then say "  [dry-run] $*"; else "$@"; fi; }
