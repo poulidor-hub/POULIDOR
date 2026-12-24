@@ -1,3 +1,24 @@
+## [0.107.72] - 24 décembre 2026
+
+### ⚡ install.sh pose hubctl-verify.service + timer (parcours public réparé)
+- Constat labo public-zero (24/12/2026, VM Debian 12 neuve, install publique
+  0.107.71) : `hubctl app install` échouait d'office à l'étape moteur
+  `host_steps` — `unit:hubctl-verify.service absente` — et la consigne de repli
+  « sudo ./install.sh » ne pouvait jamais la lever : l'installeur ne rendait ni
+  ne posait cette unité (test hebdo de restaurabilité, chantier C4), alors que
+  la détection scanne tous les gabarits `packaging/*.service`+`*.timer`.
+- `install.sh` (phase 3c) : `install_host_service verify --no-start` +
+  `install_host_service verify.timer` — la consigne auto-diagnostiquée du
+  moteur redevient vraie.
+- `scripts/lib/install-lib.sh` : `render_unit` substitue désormais
+  `@VERIFY_ONCALENDAR@` (nouveau helper `verify_oncalendar`, miroir bash de
+  `_verify_oncalendar` hubctl : clé `VERIFY_TIMER_ONELINER`, défaut
+  `Sun *-*-* 03:30`). Sans lui, le garde-fou anti-unité-cassée refusait de
+  poser le timer (placeholder non substitué) et l'installeur sortait en erreur.
+- Validé rouge→vert dans le labo : état rouge (unités retirées) → relance
+  `sudo ./install.sh` → unités posées et activées, exit 0, `.env` inchangé
+  (réinstallation idempotente), Hub sain, app publique installée bout-en-bout.
+
 ## [0.107.71] - 24 décembre 2026
 
 ### ⚡ Pointeur hubctl_src 0.39.2 — badge README aligné
