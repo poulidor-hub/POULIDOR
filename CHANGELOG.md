@@ -1,3 +1,11 @@
+## [0.107.71] - 24 décembre 2026
+
+### ⚡ Pointeur hubctl_src 0.39.2 — badge README aligné
+- Pointeur `hubctl_src` → 0.39.2 : badge de version du README hubctl aligné
+  (dérive détectée par `hubctl release check` au pré-vol de publication
+  publique) ; les prochains `hubctl release bump` synchronisent ce badge.
+- Détails : CHANGELOG hubctl 0.39.2.
+
 ## [0.107.70] - 24 décembre 2026
 
 ### ⚡ Pointeur hubctl_src 0.39.1 — finitions atelier post-merge
