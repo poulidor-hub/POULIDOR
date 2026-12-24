@@ -79,10 +79,14 @@ if [ "$release_vers_main" -eq 1 ]; then
     else
         echo "version-guard : push de release vers main — « hubctl release check »…"
         # hubctl lance ses propres commandes git : ne pas lui laisser les
-        # variables d'environnement du hook (cf. install-hooks.sh).
+        # variables d'environnement du hook (cf. install-hooks.sh). --root
+        # explicite : le wrapper ./hubctl se place dans hubctl_src avant
+        # d'exécuter la CLI, et release check dérive sa racine du répertoire
+        # courant — sans --root, un push de release d'UN AUTRE dépôt du parc
+        # contrôlerait hubctl_src au lieu du dépôt poussé.
         set +e
         (cd "${racine:-.}" && env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE \
-            "$hubctl_bin" release check) >&2
+            "$hubctl_bin" release check --root "${racine:-$(pwd)}") >&2
         rc=$?
         set -e
         if [ "$rc" -eq 0 ]; then
