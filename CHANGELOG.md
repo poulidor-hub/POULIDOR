@@ -1,3 +1,15 @@
+## [0.107.69] - 24 décembre 2026
+
+### ⚡ Pointeur hubctl_src 0.39.0 — atelier : app seule par défaut, bulle opt-in
+- Pointeur `hubctl_src` → 0.39.0 : `./hubctl atelier X` monte désormais **l'app seule**
+  (l'ancien `--solo`, no-op daté) ; la bulle des contacts directs (déps + consommateurs)
+  devient opt-in via `./hubctl atelier X --groupe` (comportement bulle inchangé, rc 0/1/2).
+- Avertissement M2M non bloquant au montage solo (`_warn_solo_m2m`, lecture disque des
+  `depends.yaml`) ; résolution par slug prod étendue aux deux chemins de création ;
+  `--maj`/`--prod` restent dossier-exact ; docs skill parc `app-workshop-mover` à jour
+  (commit `5070fde` sur la même branche, mergé dans ce flux).
+- Détails : CHANGELOG hubctl 0.39.0 (6 commits, 2164 tests verts, revue de branche).
+
 ## [0.107.68] - 24 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.161.1 — fin des erreurs de reload au boot à froid
