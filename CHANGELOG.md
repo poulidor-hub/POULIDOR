@@ -1,3 +1,8 @@
+## [0.107.65] - 24 décembre 2026
+
+### ⚡ Pointeur sous-module — hubctl 0.38.1
+- `hubctl_src` 0.38.1 — release hygiene : le badge README suit `release bump` (contrôlé par `release check`), chiffre de tests de la 0.38.0 corrigé, fixture de routes anonymisée avant publication. Détails : CHANGELOG hubctl 0.38.1.
+
 ## [0.107.64] - 24 décembre 2026
 
 ### ⚡ Pointeur sous-module — badge HUBsocle
