@@ -1,3 +1,13 @@
+## [0.107.68] - 24 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.161.1 — fin des erreurs de reload au boot à froid
+- Pointeur `HUB_base` → 3.161.1 : les reloads routing (dnsmasq, nginx) ne
+  s'exécutent que sur conteneur running — sinon skip et succès (la config est
+  chargée au démarrage du conteneur) : plus d'erreur persistée dans le bandeau
+  à chaque boot à froid du Hub (depends_on `hub-frontend` → `hub-api` healthy ;
+  suivi du 409 « reloads impossibles après 4 tentatives » du matin). Détail :
+  `HUB_base/CHANGELOG.md` [3.161.1].
+
 ## [0.107.67] - 24 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.161.0 — catégorie admin « Sécurité » + reloads routing par condition
