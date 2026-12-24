@@ -1,3 +1,12 @@
+## [0.107.63] - 24 décembre 2026
+
+### ⚡ Pointeur hubctl 0.38.0 — routes hôte pour les vues admin Connexions et Firewall
+- Pointeur `hubctl_src` → 0.38.0 : `GET /interfaces` (compteurs et préfixes réseau de
+  l'hôte, sans commande netlink) et `GET /host-state` (unités systemd du parc, état ufw,
+  faits noyau) — lectures en lecture seule pour les vues admin « Connexions » et
+  « Firewall » du Hub (livraison en cours côté HUB_base ; le Hub tolère les agents hôte
+  plus anciens). Détail : `hubctl_src/CHANGELOG.md` [0.38.0].
+
 ## [0.107.62] - 24 décembre 2026
 
 ### ⚡ Pointeurs sous-modules — corrections avant publication publique
