@@ -13,11 +13,12 @@ sans déplacer les fichiers. L'app de production `APPS/X` reste **en place**
 tourne avec un clone de sa DB.
 
 - **[→] Mettre en atelier** : `./hubctl atelier X` (X = nom de dossier **ou** slug
-  prod) — sans `--solo`, monte la **bulle groupée** de X (deps + consommateurs,
-  cf. « Atelier groupé »). Chaque app montée clone sa DB de prod (`X-postgres-data`
-  → `X-ws-postgres-data`), alloue 2 ports libres (API `[10000-10499]`, frontend
-  `[5200-5699]`) + un subnet `/24` dédié (pool `10.210.0.0/24` ×64), écrit
-  `APPS/X/.workshop.env`, démarre le projet `X-ws`.
+  prod) — monte **l'app seule** (défaut depuis le 2026-12-24 ; avertissement M2M non
+  bloquant si l'app déclare des contacts). `--groupe` ajoute la **bulle groupée** de
+  X (deps + consommateurs, cf. « Atelier groupé »). Chaque app montée clone sa DB de
+  prod (`X-postgres-data` → `X-ws-postgres-data`), alloue 2 ports libres (API
+  `[10000-10499]`, frontend `[5200-5699]`) + un subnet `/24` dédié (pool
+  `10.210.0.0/24` ×64), écrit `APPS/X/.workshop.env`, démarre le projet `X-ws`.
 - **[↻] MAJ de l'atelier** : `./hubctl atelier X --maj [--ref R]` — teste une montée
   de version sur le clone (git fetch + checkout + rebuild `-ws`, migrations
   rejouées au boot).
@@ -59,7 +60,7 @@ subnet diffèrent.
 | Fonctionnalité | Statut | Commande réelle |
 |---|---|---|
 | Mettre en atelier (clone DB) | ✅ Implémenté | `./hubctl atelier X` |
-| Atelier groupé (bulle par dépendances) | ✅ Implémenté | `./hubctl atelier X` (auto) / `--solo` |
+| Atelier groupé (bulle par dépendances) | ✅ Implémenté | `./hubctl atelier X --groupe` (opt-in ; défaut : app seule) |
 | MAJ de l'atelier (test montée de version) | ✅ Implémenté | `./hubctl atelier X --maj [--ref R]` |
 | Déploiement atelier → prod (`ship`) | ✅ Implémenté | `./hubctl atelier X --prod` |
 | Supprimer l'atelier | ✅ Implémenté (menu) | `./hubctl atelier X` → choix 3 |
@@ -90,8 +91,11 @@ subnet diffèrent.
 
 Implémentée par `_create_workshop` (`actions.py`), appelée une fois par app via
 `action_atelier` quand `APPS/X/.workshop.env` est absent (et sans flags) : le
-chemin par défaut est la **bulle groupée** (`_atelier_group_mount`, cf. « Atelier
-groupé » ci-dessous) ; `--solo` = appel direct mono-app, historique.
+chemin par défaut est le **montage mono-app** (app seule — défaut depuis le
+2026-12-24, précédé de l'avertissement M2M non bloquant `_warn_solo_m2m` si
+l'app déclare des contacts) ; `--groupe` route vers la **bulle groupée**
+(`_atelier_group_mount`, cf. « Atelier groupé » ci-dessous) ; `--solo` = no-op
+historique (identique au défaut).
 
 ```
 1. CHECK    Docker + Hub + APPS/X existe
@@ -215,16 +219,20 @@ recréer l'atelier pour en bénéficier. Si le compose de l'app n'utilise pas
 
 ## Atelier groupé (« bulle ws » — hubctl ≥ 0.28.0)
 
-Sans `--solo`, la création `./hubctl atelier X` ne monte plus l'app seule mais sa
-**bulle des contacts directs** : ses dépendances directes **ET** ses consommateurs
+Avec `--groupe`, la création `./hubctl atelier X --groupe` monte la **bulle des
+contacts directs** de X : ses dépendances directes **ET** ses consommateurs
 directs (les apps qui l'appellent) — **sans expansion transitive** (directive du
 01/12/2026 : sur ce parc, la bulle transitive de l'app centrale de l'inventaire
-montait 25 ateliers ; ses contacts directs n'en montent que 4). La bulle est
+montait 25 ateliers ; ses contacts directs n'en montent que 4). **Le défaut est
+l'app seule** (2026-12-24, spec 2026-12-24-atelier-solo-defaut) : `./hubctl
+atelier X` monte le mono-app historique, précédé d'un avertissement M2M non
+bloquant (`_warn_solo_m2m`) si l'app déclare des contacts. La bulle est
 calculée offline par **lecture disque** des `depends.yaml` (racine ou variante
 `backend/`) — `hubctl_cli/dependencies.py`, voisinage à 1 saut.
-Pourquoi : depuis l'isolation M2M **AN-2** (10/09/2026), un atelier ne voit que les
-ateliers — une app en atelier **seule** ne peut plus joindre ses deps prod (cf.
-skill `app-dependencies`, § « Dépendances et atelier »).
+Pourquoi la bulle existe : depuis l'isolation M2M **AN-2** (10/09/2026), un atelier
+ne voit que les ateliers — une app en atelier **seule** ne peut plus joindre ses
+deps prod (cf. skill `app-dependencies`, § « Dépendances et atelier ») ; pour
+tester le M2M inter-apps, monter la bulle avec `--groupe`.
 
 | Élément | Comportement |
 |---|---|
@@ -236,11 +244,12 @@ skill `app-dependencies`, § « Dépendances et atelier »).
 | Manifeste | succès complet → écriture de `APPS/.workshop-groups.json` (ci-dessous) ; jamais en `--dry-run` |
 
 ```bash
-./hubctl atelier X                    # bulle groupée : récap puis « Monter le groupe ? [o/N] »
-./hubctl atelier salarie              # X = slug prod aussi (résolu vers son dossier, ex. app-dep-v3)
-./hubctl atelier X --solo             # ancien comportement : app seule, sans bulle
-./hubctl atelier X --yes              # confirme sans prompt ; hors TTY sans --yes → REFUS rc 2
-./hubctl --dry-run atelier X          # plan du groupe seul — --dry-run est GLOBAL (avant le subcommand)
+./hubctl atelier X --groupe           # bulle groupée : récap puis « Monter le groupe ? [o/N] »
+./hubctl atelier salarie --groupe     # X = slug prod aussi (résolu vers son dossier, ex. app-dep-v3)
+./hubctl atelier X                    # défaut : app seule (avertissement M2M non bloquant si contacts)
+./hubctl atelier X --solo             # accepté, no-op : identique au défaut (historique, no-op depuis 2026-12-24)
+./hubctl atelier X --groupe --yes     # confirmer le groupe sans prompt ; hors TTY sans --yes → REFUS rc 2
+./hubctl --dry-run atelier X --groupe # plan du groupe seul — --dry-run est GLOBAL (avant le subcommand)
 ```
 
 ### Manifeste des groupes : `APPS/.workshop-groups.json`
@@ -280,14 +289,14 @@ hubctl uniquement — le Hub le **lit** (vue ateliers), jamais l'inverse :
 Échec partiel à la fermeture : les apps réellement fermées sortent du groupe, les
 autres y restent → rc 1 + bilan explicite ; le groupe reste closable en relançant.
 
-**Codes retour du chemin création-groupe** (`atelier X`, atelier inexistant, sans
-`--solo/--maj/--prod`) : `0` = monté / annulé par l'utilisateur / dry-run ; `1` =
-échec (rollback partiel effectué) ; `2` = **refusé** — capacité insuffisante ou
+**Codes retour du chemin création-groupe** (`atelier X --groupe`, atelier
+inexistant) : `0` = monté / annulé par l'utilisateur / dry-run ; `1` = échec
+(rollback partiel effectué) ; `2` = **refusé** — capacité insuffisante ou
 confirmation hors TTY sans `--yes`, rien de monté. Le slug ambigu/inconnu est
 lui aussi refusé avant toute action : rc 2 côté `_atelier_group_mount`, message
 + sortie 0 quand la résolution amont du CLI (`_resolve_atelier_target`)
-l'intercepte. Les autres chemins (menu, `--solo`, `--maj`, `--prod`) gardent le
-comportement historique (exit 0).
+l'intercepte. Les autres chemins (défaut app seule, menu, `--maj`, `--prod`)
+gardent le comportement historique (exit 0) ; `--solo`, no-op, suit le défaut.
 
 **Règle d'or inchangée** : la prod n'est jamais touchée, et `down -v` reste le seul
 usage légitime de destruction de volume — dans `_remove_workshop` uniquement, que
@@ -350,7 +359,7 @@ le dépôt git »** dans la vue Santé (admin), ou `POST /api/apps/{slug}/git-co
 | Marqueur atelier actif | `APPS/X/.workshop.env` existe |
 | Manifeste des groupes atelier | `APPS/.workshop-groups.json` (écrit par hubctl, lu en lecture seule par la vue ateliers du Hub — cf. « Atelier groupé ») |
 | Health endpoint | `http://localhost:{API_PORT}/api/health` |
-| Code hubctl | `hubctl_src/hubctl_cli/actions.py::_create_workshop`, `_update_workshop`, `_ship_workshop`, `_remove_workshop`, `action_atelier`, `_atelier_group_mount`, `_close_group`, `_after_remove_bookkeeping` ; bulle : `hubctl_cli/dependencies.py` ; manifeste : `hubctl_cli/ws_groups.py` |
+| Code hubctl | `hubctl_src/hubctl_cli/actions.py::_create_workshop`, `_update_workshop`, `_ship_workshop`, `_remove_workshop`, `action_atelier`, `_atelier_group_mount`, `_close_group`, `_after_remove_bookkeeping`, `_warn_solo_m2m` ; bulle : `hubctl_cli/dependencies.py` ; manifeste : `hubctl_cli/ws_groups.py` |
 
 ### Variables `.workshop.env` (8 clés max)
 
@@ -370,9 +379,10 @@ Fichier optionnel `APPS/X/.workshop.overrides.env` (dotenv, **committé par l'ap
 
 ```bash
 ./hubctl atelier X                  # [→] créer l'atelier — X = nom de dossier APPS/ OU slug prod
-                                    # (sans --solo : bulle groupée deps + consommateurs, confirmation O/N)
-./hubctl atelier X --solo           # [→] ancien montage mono-app (sans la bulle)
-./hubctl atelier X --yes            # confirmer le montage du groupe sans prompt
+                                    # (défaut : app seule — avertissement M2M non bloquant si contacts)
+./hubctl atelier X --groupe         # [→] bulle groupée deps + consommateurs : récap + confirmation O/N
+./hubctl atelier X --solo           # accepté, no-op — identique au défaut (historique, no-op depuis 2026-12-24)
+./hubctl atelier X --groupe --yes   # confirmer le montage du groupe sans prompt
                                     # (script/CI : hors TTY sans --yes = refus rc 2)
 ./hubctl atelier X --maj [--ref R]  # MAJ atelier : git fetch + checkout origin/main (ou R) + rebuild -ws
 ./hubctl atelier X --prod           # déployer origin/main validé en prod + supprimer l'atelier
@@ -385,10 +395,10 @@ Fichier optionnel `APPS/X/.workshop.overrides.env` (dotenv, **committé par l'ap
 ./hubctl --dry-run atelier X --maj  # simuler — --dry-run est GLOBAL (avant le subcommand)
 ```
 
-> **Noms de dossiers uniquement** pour `--solo`, `--maj` et `--prod` : ces chemins
-> historiques n'acceptent que le nom de dossier `APPS/X` — la résolution par slug
-> prod (`APP_SLUG`) est réservée au chemin création groupe (`./hubctl atelier X`
-> sans flag, cf. « Atelier groupé »).
+> **Noms de dossiers uniquement** pour `--maj` et `--prod` : ces chemins
+> historiques n'acceptent que le nom de dossier `APPS/X` — la résolution par
+> slug prod (`APP_SLUG`) s'applique au chemin création, défaut solo **et**
+> `--groupe` (depuis le 2026-12-24, cf. « Atelier groupé »).
 
 ### Commandes Docker brutes (debug)
 
@@ -418,8 +428,9 @@ atelier_parser = sub.add_parser("atelier", help="Creer, mettre a jour, deployer 
 atelier_parser.add_argument("app", nargs="?", default=None,
                             help="Slug de l'app (omettre avec --close-all)")
 # groupe mutuellement exclusif : --maj / --prod / --close-all / --serve
-# + --ref REF (avec --maj seulement), --solo (montage mono-app historique)
-# et --yes (sans confirmation : montage/fermeture de groupe, --close-all)
+# + --ref REF (avec --maj seulement), --solo (historique no-op) /
+# --groupe (bulle atelier opt-in) et --yes (sans confirmation : montage
+# de groupe --groupe, fermeture de groupe, --close-all)
 # --dry-run est un flag GLOBAL du parser principal (pas du subparser atelier)
 ```
 
@@ -435,8 +446,8 @@ atelier_parser.add_argument("app", nargs="?", default=None,
 - `_update_workshop(console, app_slug, ref="main", *, dry_run=False) -> bool`
 - `_ship_workshop(console, app_slug, *, dry_run=False, oui=False) -> bool`
 - `_remove_workshop(console, app_slug, *, dry_run=False) -> bool`
-- `action_atelier(console, app_slug, *, dry_run=False, maj=False, prod=False, ref=None, solo=False, oui=False) -> int | None` : dispatch flags → création **groupée** (bulle, rc 0/1/2) ou mono-app (`--solo`) → menu 4 choix
-- Atelier groupé : `dependencies.py` (graphe disque, `resolve_group` = contacts directs (1 saut)), `ws_groups.py` (manifeste `.workshop-groups.json`), et dans `actions.py` : `_resolve_atelier_target` (dossier ou slug), `_ws_group_capacity_check`, `_atelier_group_mount`, `_close_group`, `_after_remove_bookkeeping`
+- `action_atelier(console, app_slug, *, dry_run=False, maj=False, prod=False, ref=None, solo=False, groupe=False, oui=False) -> int | None` : dispatch flags → défaut **mono-app** (app seule, avertissement M2M `_warn_solo_m2m`) ; `--groupe` → création **groupée** (bulle, rc 0/1/2) ; `--solo` no-op (compat scripts) → menu 4 choix
+- Atelier groupé : `dependencies.py` (graphe disque, `resolve_group` = contacts directs (1 saut)), `ws_groups.py` (manifeste `.workshop-groups.json`), et dans `actions.py` : `_resolve_atelier_target` (dossier ou slug — les deux chemins de création), `_ws_group_capacity_check`, `_atelier_group_mount`, `_close_group`, `_after_remove_bookkeeping`, `_warn_solo_m2m` (avertissement M2M non bloquant du défaut solo)
 
 > Les numéros de ligne sont volontairement omis : ils dérivent à chaque évolution
 > d'`actions.py`. Localiser par nom de fonction (`grep -n "^def _create_workshop"`).
