@@ -1,3 +1,13 @@
+## [0.107.70] - 24 décembre 2026
+
+### ⚡ Pointeur hubctl_src 0.39.1 — finitions atelier post-merge
+- Pointeur `hubctl_src` → 0.39.1 : warning M2M du montage solo filtré aux
+  contacts réels (les slugs fantômes n'y figurent plus) ; `--groupe` combiné à
+  `--maj`/`--prod` avertit explicitement (« --groupe ignoré ») ; refus de slug
+  ambigu désormais asserté sur le message ; docstrings de tests à jour ;
+  README hubctl_cli documente `--groupe` et les règles de routage.
+- Détails : CHANGELOG hubctl 0.39.1.
+
 ## [0.107.69] - 24 décembre 2026
 
 ### ⚡ Pointeur hubctl_src 0.39.0 — atelier : app seule par défaut, bulle opt-in
