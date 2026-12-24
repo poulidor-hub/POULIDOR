@@ -43,12 +43,13 @@
     <tr><td><code>make down</code></td><td>Arrête les services du hub.</td></tr>
     <tr><td><code>make logs</code></td><td>Suit les logs (dernières 100 lignes).</td></tr>
     <tr><td><code>make ps</code></td><td>Liste les conteneurs et leur état.</td></tr>
-    <tr><td><code>make test</code></td><td>Suite de tests parallélisée (pytest, DB de test isolée).</td></tr>
-    <tr><td><code>make test-seq</code></td><td>Suite de tests séquentielle (déterministe).</td></tr>
-    <tr><td><code>make test-cov</code></td><td>Tests avec rapport de couverture.</td></tr>
-    <tr><td><code>make test-docker</code></td><td>pytest dans le conteneur <code>hub-api</code>.</td></tr>
+    <tr><td><code>make test</code></td><td>Tests <code>pytest</code> parallèles sur l'hôte (SQLite en mémoire ; <code>XDIST_WORKERS</code> règle le nombre de workers, <code>auto</code> par défaut).</td></tr>
+    <tr><td><code>make test-seq</code></td><td>Tests <code>pytest</code> séquentiels (mise au point des tests instables ou dépendants de l'ordre).</td></tr>
+    <tr><td><code>make test-cov</code></td><td>Tests parallèles avec rapport de couverture HTML (hôte).</td></tr>
+    <tr><td><code>make test-docker</code></td><td>Tests dans une stack de test isolée (projet compose <code>pouly-test</code>) : les tests sont copiés dans le conteneur <code>hub-api</code> de cette stack.</td></tr>
+    <tr><td><code>make db-pgss-enable</code></td><td>Crée l'extension <code>pg_stat_statements</code> sur la base du Hub (une fois, idempotent) — observabilité des requêtes.</td></tr>
   </table>
-  <p>Le Makefile du hub compte 10 cibles : 6 d'exploitation + 4 de tests.</p>
+  <p>Le Makefile du hub compte 11 cibles : 6 d'exploitation + 4 de tests + 1 d'observabilité de la base.</p>
 
   <h2>Le <code>Makefile</code> d'app</h2>
   <p>Valable pour chaque app dans <code>APPS/</code>, hérité de
