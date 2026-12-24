@@ -1190,6 +1190,7 @@ python -c "from backend.database import engine; print('OK')"
 | Déploiement distant | `HUBapp_TEMPLATE_base/docs/REMOTE_APPS.md` |
 | HTTPS et certificats | `HUBapp_TEMPLATE_base/docs/HTTPS.md` |
 | Migrations SQL (détail) | `HUBapp_TEMPLATE_base/.github/instructions/migrations-sql.instructions.md` |
+| Catalogue des outils hub-mcp (signatures, permissions) | `HUBapp_TEMPLATE_base/docs/HUB_MCP.md` |
 | Session côté front : refresh, reconnexion, rejeu des requêtes | `HUBsocle/.opencode/skills/resilient-session/SKILL.md` |
 | Créer une app (skill IA) | `.opencode/skills/create-hub-app/SKILL.md` |
 
@@ -1206,6 +1207,7 @@ python -c "from backend.database import engine; print('OK')"
 | `HUBapp_TEMPLATE_base/docs/HTTPS.md` | 207 | Configuration SSL/HTTPS (défaut activé) |
 | `HUBapp_TEMPLATE_base/docs/MIGRATION_M2M_CANARY.md` | 60 | Activation M2M renforcé |
 | `HUBapp_TEMPLATE_base/docs/client-profile.example.json` | 31 | Exemple fiche client |
+| `HUBapp_TEMPLATE_base/docs/HUB_MCP.md` | 155 | Catalogue des outils `hub_*` du serveur MCP du Hub (par domaine, signatures, permissions) — miroir du dépôt `hub-mcp` |
 
 \* Nombres de lignes indicatifs (template 2.30.1) — à re-vérifier avant de s'y fier.
 
