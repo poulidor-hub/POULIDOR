@@ -1,3 +1,14 @@
+## [0.107.66] - 24 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.160.0 — vues admin « Connexions » et « Firewall »
+- Pointeur `HUB_base` → 3.160.0 : cinq sous-onglets dans « Accès & routage » (Applications ·
+  Services tiers · Ports · **Firewall** · **Connexions**), correction de présence (segments
+  d'usage fermés sans preuve depuis 20 minutes, preuves OIDC), cinq routes admin en lecture
+  seule (connections, network/counters, firewall/ports, firewall/rules, firewall/host) et
+  deux panneaux admin (Firewall : règles iptables lues via le conteneur VPN, ufw, ports
+  publiés, écoutes, débits ; Connexions : schéma live par canal et application, lecture
+  Débits). Détail : `HUB_base/CHANGELOG.md` [3.160.0].
+
 ## [0.107.65] - 24 décembre 2026
 
 ### ⚡ Pointeur sous-module — hubctl 0.38.1
