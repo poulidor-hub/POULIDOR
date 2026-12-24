@@ -546,8 +546,9 @@ ne sont pas réécrits.
 > Le tooling (`hubctl update`, `update-submodules.sh`, `hubctl doctor`) tire tout
 > du remote `origin` du méta et des sous-modules. Un fork de déploiement doit donc
 > avoir **origin = son propre fork** (c'est lui qui porte ses updates) et
-> **upstream = l'org officielle `POULIDOR-Audit-Developpement`** (rapatriement
-> volontaire contrôlé). Modèle déjà en place sur `HUB_base`.
+> **upstream = l'org officielle** (l'org d'origine du méta, celle de l'ancienne
+> `origin` — canal public `poulidor-hub` ; rapatriement volontaire contrôlé).
+> Modèle déjà en place sur `HUB_base`.
 
 ### Bascule d'un serveur (une fois par déploiement)
 
