@@ -51,10 +51,11 @@
   <p>Un menu plat dont les touches dépendent du mode courant :</p>
   <table>
     <tr><th>Mode</th><th>Touche</th><th>Action</th></tr>
-    <tr><td rowspan="5">PROD</td><td><kbd>1</kbd></td><td>Démarrer tout (Hub + apps)</td></tr>
+    <tr><td rowspan="6">PROD</td><td><kbd>1</kbd></td><td>Démarrer tout (Hub + apps)</td></tr>
     <tr><td><kbd>2</kbd></td><td>Arrêter tout</td></tr>
-    <tr><td><kbd>3</kbd></td><td>Mettre à jour (git pull + rebuild, santé vérifiée)</td></tr>
+    <tr><td><kbd>3</kbd></td><td>Mettre à jour (le Hub puis les apps gérées, par le moteur de mise à jour : plan, confirmation, transaction)</td></tr>
     <tr><td><kbd>4</kbd></td><td>Coffre (secrets chiffrés)</td></tr>
+    <tr><td><kbd>5</kbd></td><td>Installer une application</td></tr>
     <tr><td><kbd>0</kbd> / <kbd>Échap</kbd></td><td>Quitter</td></tr>
     <tr><td rowspan="7">DEV</td><td><kbd>1</kbd></td><td>Démarrer prod</td></tr>
     <tr><td><kbd>2</kbd></td><td>Arrêter prod</td></tr>
@@ -70,19 +71,25 @@
 
   <h2>Sous-commandes CLI (non interactives)</h2>
   <div class="code"><pre>hubctl [-h] [--no-anim] [--dry-run] [--dev | --prod]
-       {start,restart,stop,update,doctor,atelier,init,export,
-        restore,pra-restore,debug,vpn,vault,jwt,app,socle,docker}</pre></div>
+       {start,restart,stop,update,rollback,engine,release,doctor,repair,
+        uninstall,atelier,init,export,restore,pra-restore,debug,vpn,vault,
+        jwt,app,socle,docker}</pre></div>
   <p><code>--dry-run</code> est un flag <strong>global</strong> : il se place
-  <em>avant</em> la sous-commande (<code>./hubctl --dry-run atelier X --maj</code>).</p>
+  <em>avant</em> la sous-commande (<code>./hubctl --dry-run atelier X --maj</code>).
+  <code>engine</code> est le point d'entrée interne du moteur de jobs, lancé par
+  le démon <code>hubctl-update</code> : aucun usage manuel.</p>
 
   <h3>Pilotage quotidien</h3>
   <table>
     <tr><th>Commande</th><th>Rôle</th></tr>
     <tr><td><code>./hubctl start [all|prod|dev]</code></td><td>Démarre la stack (défaut : <code>all</code>).</td></tr>
     <tr><td><code>./hubctl stop [all|prod|dev]</code></td><td>Arrête toutes les apps et le Hub.</td></tr>
+    <tr><td><code>./hubctl restart</code></td><td>Recharge la configuration (<code>.env</code>) et relance le Hub et les apps actives (recréation des conteneurs : un simple redémarrage ne relit pas le <code>.env</code>).</td></tr>
     <tr><td><code>./hubctl app install &lt;url-git&gt;… [--no-deps] [--yes]</code></td><td>Installe une app du parc depuis son dépôt git : clone, dépendances, ports, <code>.env</code> (secrets neutralisés), socle, build, approbation, démarrage, health check. Plusieurs URLs en une commande pour installer toute une flotte. Détail et vigilances : page <a href="attention-ajouter-app.html">Ajouter une app</a>.</td></tr>
     <tr><td><code>./hubctl app remove &lt;slug&gt; [--yes] [--dry-run]</code></td><td>Supprime une app du parc : arrêt avec volumes (<code>down -v</code>), backup <code>tar.gz</code> automatique, retrait du dossier <code>APPS/&lt;slug&gt;</code>. Confirmation interactive ; <code>--yes</code> pour les scripts, <code>--dry-run</code> pour simuler. Détail : page <a href="attention-suppression-app.html">Supprimer une app</a>.</td></tr>
-    <tr><td><code>./hubctl update &lt;cible…&gt;</code></td><td>Mise à jour <strong>ciblée</strong> : <code>hub</code> (Hub seul), un ou plusieurs slugs d'app, <code>*</code> ou <code>all</code> = Hub <strong>et toutes les apps</strong>. git pull + rebuild + health check + rollback. Sans cible : usage uniquement, rien n'est exécuté (quoter le <code>*</code> : <code>"*"</code>).</td></tr>
+    <tr><td><code>./hubctl app rebuild &lt;slug&gt; [--yes]</code></td><td>Reconstruit une app sur le code déjà installé : même transaction que la mise à jour (plan, approbation, point de restauration, porte de santé, retour arrière automatique) — le remède au « ⚠ tourne vX — rebuild requis » de la vue Mises à jour du Hub, qui porte alors un bouton <strong>Rebuild</strong>. Exige le moteur (<code>hubctl-update</code>) en 0.37.0 minimum ; un atelier actif sur l'app refuse la commande. Détail : <code>docs/ops/mise-a-jour.md</code> (§ Reconstruire une app).</td></tr>
+    <tr><td><code>./hubctl update &lt;cible…&gt;</code></td><td>Mise à jour <strong>ciblée</strong> : <code>hub</code> (Hub seul), un ou plusieurs slugs d'app, <code>*</code> ou <code>all</code> = Hub <strong>et toutes les apps gérées</strong> ; <code>apps-scan</code> = rapport d'adoption du parc (lecture seule). Tout passe par le moteur de mise à jour : plan → confirmation → transaction (point de restauration, porte de santé, retour arrière automatique). Sans cible : usage uniquement, rien n'est exécuté (quoter le <code>*</code> : <code>"*"</code>).</td></tr>
+    <tr><td><code>./hubctl rollback &lt;hub|slug&gt; --confirm [--yes]</code></td><td>Retour manuel depuis le dernier point de restauration conservé (dernière mise à jour réussie). Sans <code>--confirm</code>, n'affiche que les pertes et ne soumet rien.</td></tr>
     <tr><td><code>./hubctl init [--force]</code></td><td>Bootstrap automatique du Hub : génère le <code>.env</code>, démarre, vérifie la santé.</td></tr>
   </table>
 
