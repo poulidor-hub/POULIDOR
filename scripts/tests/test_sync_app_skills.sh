@@ -3,7 +3,7 @@
 # Copyright (C) 2026 POULIDOR Audit & Développement (Valérian Poulidor)
 
 # test_sync_app_skills.sh — régression : sync-app-skills.sh maintient la COPIE
-# PARC de 16 skills d'app (.opencode/skills/ du méta) comme copie exacte du
+# PARC de 17 skills d'app (.opencode/skills/ du méta) comme copie exacte du
 # socle (HUBsocle/.opencode/skills/), et --check refuse toute dérive sans
 # rien écrire.
 #
@@ -35,7 +35,7 @@ pass() { echo "✅ $*"; }
 
 [ -f "$SYNC" ] || fail "scripts/sync-app-skills.sh absent"
 
-# Les 16 skills attendus, écrits ici volontairement en dur : si la liste du
+# Les 17 skills attendus, écrits ici volontairement en dur : si la liste du
 # script dérive, ce test l'attrape.
 SKILLS=(
     verify-feature
@@ -54,6 +54,7 @@ SKILLS=(
     realtime-live-events
     release-sync
     migrate-app-template
+    resilient-session
 )
 
 # ── fixture ──────────────────────────────────────────────────────────────────
@@ -101,7 +102,7 @@ run_env() {  # run_env <socle> <cible> [options…] : idem, les deux emplacement
 empreinte() {  # empreinte <dossier> : toutes les entrées, triées, + empreinte des fichiers
     (cd "$1" && { find . | LC_ALL=C sort; find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r md5sum; })
 }
-identiques() {  # identiques <racine source> <racine cible> : les 16 skills sont des copies conformes
+identiques() {  # identiques <racine source> <racine cible> : les 17 skills sont des copies conformes
     local s
     for s in "${SKILLS[@]}"; do
         diff -r "$1/$s" "$2/$s" > /dev/null 2>&1 \
@@ -121,7 +122,7 @@ doit_rendre() {  # doit_rendre <libellé> <code> [fragment attendu…]
     done
 }
 
-# ── 1. sans option : les 16 skills sont copiés, et rien qu'eux ───────────────
+# ── 1. sans option : les 17 skills sont copiés, et rien qu'eux ───────────────
 run
 doit_rendre "1 sync (chemins par défaut)" 0
 for s in "${SKILLS[@]}"; do etat "$s" synced; done
@@ -129,7 +130,7 @@ identiques "$S" "$D"
 [ ! -e "$D/hors-liste" ] || fail "un skill hors liste a été copié (hors-liste)"
 [ "$(md5sum < "$voisin")" = "$voisin_avant" ] \
     || fail "le skill parc voisin (release-on-main) a été modifié"
-pass "1 sans option : 16 skills copiés conformes, skill hors liste ignoré, skill parc voisin intact"
+pass "1 sans option : 17 skills copiés conformes, skill hors liste ignoré, skill parc voisin intact"
 
 # ── 1bis. la copie est intégrale et exacte ──────────────────────────────────
 rm "$D/badge-search-system/exemples.md"                      # fichier perdu
@@ -148,7 +149,7 @@ run
 doit_rendre "2 sync idempotent" 0
 for s in "${SKILLS[@]}"; do etat "$s" unchanged; done
 identiques "$S" "$D"
-pass "2 idempotent : 16 unchanged, contenu inchangé"
+pass "2 idempotent : 17 unchanged, contenu inchangé"
 
 # ── 3. --check rend 0 sur deux copies identiques ────────────────────────────
 run --check

@@ -33,7 +33,7 @@
 #   APP_SKILLS_DEST     dossier des skills cible. Défaut : <racine git>/.opencode/skills
 #                       (mécanisme de ciblage d'une app)
 #
-# Périmètre : les 16 noms de SKILLS, rien d'autre. Les autres skills du
+# Périmètre : les 17 noms de SKILLS, rien d'autre. Les autres skills du
 # dossier cible (skills propres au parc) ne sont ni lus, ni écrits, ni
 # signalés.
 #
@@ -59,7 +59,7 @@ usage_text() {
     cat <<'EOF'
 usage: bash scripts/sync-app-skills.sh [--check]
 
-Sans option : resynchronise la copie parc des 16 skills d'app depuis le socle.
+Sans option : resynchronise la copie parc des 17 skills d'app depuis le socle.
 --check     : compare sans écrire ; sortie 1 si dérive, source ou cible manquante.
 Emplacements : HUBSOCLE_SKILLS_DIR (racine du socle ; alias HUBAPP_TEMPLATE_DIR),
 APP_SKILLS_DEST (cible).
