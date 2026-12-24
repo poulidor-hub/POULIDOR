@@ -176,6 +176,28 @@
     mon-app</code>.
   </div>
 
+  <h3>Diagnostic, réparation, désinstallation</h3>
+  <table>
+    <tr><th>Commande</th><th>Rôle</th></tr>
+    <tr><td><code>./hubctl doctor [--fix] [--yes] [--app &lt;slug&gt;] [--apps-only]</code></td><td>Diagnostic des clones (méta, Hub, apps) : divergences, arbre modifié ; <code>--fix</code> applique les remèdes sûrs (confirmation, ou <code>--yes</code>).</td></tr>
+    <tr><td><code>./hubctl repair [--yes]</code></td><td>Réparation en une passe : applique les remèdes sûrs du <code>doctor</code>, journalise le reste en attente.</td></tr>
+    <tr><td><code>./hubctl uninstall [--units] [--state] [--shell] [--yes] [--force]</code></td><td>Retire la dette système de l'installation (unités systemd, état <code>~/.config/hubctl</code>, marqueur du shell ; sans drapeau de niveau, les trois) — <strong>jamais</strong> les volumes ni les bases Docker (export ou sauvegarde du coffre recommandé avant).</td></tr>
+    <tr><td><code>./hubctl docker setup-pools [--yes] | check</code></td><td>Pools d'adresses du démon Docker (anti-saturation des réseaux) : écrit <code>default-address-pools</code> dans <code>/etc/docker/daemon.json</code>, ou contrôle simplement qu'ils sont en place.</td></tr>
+  </table>
+
+  <h3>Versions et release (mainteneurs)</h3>
+  <p><code>hubctl release</code> outille la procédure de release du parc
+  (gardes de version). Lecture seule par défaut ; les sous-commandes qui
+  écrivent ne committent, ne poussent et ne taggent jamais — la release reste
+  un geste du mainteneur.</p>
+  <table>
+    <tr><th>Commande</th><th>Rôle</th></tr>
+    <tr><td><code>./hubctl release check [--all] [--staged] [--strict] [--json]</code></td><td>Contrôle la cohérence version / CHANGELOG / dérivés / badge / pointeurs, sans rien écrire. <code>--all</code> : le méta et ses sous-modules ; <code>--staged</code> : juge aussi le périmètre du commit de release (à lancer juste avant le commit) ; <code>--strict</code> : l'ordre du CHANGELOG devient bloquant ; <code>--json</code> : sortie machine (CI).</td></tr>
+    <tr><td><code>./hubctl release bump &lt;patch|minor|major|x.y.z&gt; [--titre T] [--dry-run]</code></td><td>Bump gardé + entrée placeholder en tête du CHANGELOG + badge. Le niveau est annoncé, jamais déduit ; l'entrée reste à rédiger.</td></tr>
+    <tr><td><code>./hubctl release pointer &lt;sous-module&gt;… [--dry-run]</code></td><td>Pose le(s) pointeur(s) de sous-module du méta (sha poussé sur <code>origin/main</code>), puis bump patch.</td></tr>
+    <tr><td><code>./hubctl release archive [--dry-run]</code></td><td><code>CHANGELOG.md</code> au-delà de 100 Ko : garde 50 Ko d'entrées récentes, le reste part dans <code>CHANGELOG-ARCHIVE.md</code>.</td></tr>
+  </table>
+
   <h2>Le tableau de bord (TUI)</h2>
   <p>Le menu interactif est un <strong>tableau de bord à accès direct</strong> :
   on tape directement la touche de l'action souhaitée (<kbd>1</kbd>…<kbd>6</kbd>,
