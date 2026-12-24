@@ -123,12 +123,13 @@ make bump-major    # X.0.0  (changement majeur)</pre></div>
     <tr><td><code>make ai-index</code></td><td>Régénère <code>AI_INDEX.md</code> (carte des symboles pour les assistants IA).</td></tr>
   </table>
 
-  <h2>Design system &amp; outillage Hub</h2>
+  <h2>Design system, hub-mcp &amp; skills</h2>
   <table>
     <tr><th>Commande</th><th>Rôle</th></tr>
-    <tr><td><code>make refresh-design-seed</code></td><td>Régénère le seed HUBCSS local (<code>frontend/public/design-system/current</code>) depuis <code>../HUBCSS/dist</code>. À lancer après <code>npm run build</code> dans HUBCSS.</td></tr>
-    <tr><td><code>make sync-hub-tooling</code></td><td>Resynchronise la copie locale de <code>hub_mcp/</code> + plugin opencode depuis <code>../hub-mcp</code> et <code>..</code>.</td></tr>
-    <tr><td><code>make sync-hub-tooling-check</code></td><td>Vérifie (CI) que la copie locale <code>hub_mcp</code> + plugin est synchro avec les sources.</td></tr>
+    <tr><td><code>make update-ds</code></td><td>Vendorise le design system HUBCSS dans l'app (<code>frontend/public/design-system/current/</code>, sha256 vérifiés, tout-ou-rien) — source : <code>../../HUBCSS</code> (<code>manifest.json</code> + <code>dist/</code>), variable <code>HUBCSS_DIR</code> ou option <code>--from</code>. Remplace l'ancienne cible <code>refresh-design-seed</code>. À lancer après <code>npm run build</code> dans HUBCSS.</td></tr>
+    <tr><td><code>make hub-mcp-check</code></td><td>Vérifie (CI) que le paquet <code>hub-mcp</code> installé (venv partagé du parc) correspond à la version <code>HUB_MCP_VERSION</code> épinglée. hub-mcp n'est plus copié dans l'app : <code>mcp-hub.sh</code> l'installe depuis les releases publiques.</td></tr>
+    <tr><td><code>make sync-skills</code></td><td>Resynchronise <code>.opencode/skills/</code> depuis le socle (<code>HUBSOCLE_DIR</code>, défaut <code>../HUBsocle</code>) — le socle est la source de vérité des skills d'app. N'efface pas les skills locaux absents du socle.</td></tr>
+    <tr><td><code>make sync-skills-check</code></td><td>Vérifie la parité <code>.opencode/skills/</code> ↔ socle, sans écrire (échec si dérive ou source absente).</td></tr>
   </table>
 
   <h2>Nettoyage</h2>
@@ -149,7 +150,7 @@ make bump-major    # X.0.0  (changement majeur)</pre></div>
     <tr><th>Commande</th><th>Rôle</th></tr>
     <tr><td><code>bash scripts/create_app.sh &lt;slug&gt;</code></td><td>Crée une nouvelle app <strong>prête</strong> en une commande (backend Python par défaut ; <code>--backend rust</code> : générateur v2) : template copié et initialisé dans <code>APPS/&lt;slug&gt;</code>, puis <code>cd APPS/&lt;slug&gt; &amp;&amp; make sync-env &amp;&amp; make up</code>.</td></tr>
     <tr><td><code>bash scripts/test_flux_complet.sh</code></td><td>Test d'intégration Hub + app en isolation totale (Hub de test sur ports +18000, ressources préfixées <code>pouly-test</code>).</td></tr>
-    <tr><td><code>cd HUBCSS &amp;&amp; npm run build</code></td><td>Reconstruit le design system (<code>dist/</code>). Source de <code>make refresh-design-seed</code> côté app.</td></tr>
+    <tr><td><code>cd HUBCSS &amp;&amp; npm run build</code></td><td>Reconstruit le design system (<code>dist/</code>). Source de <code>make update-ds</code> côté app.</td></tr>
     <tr><td><code>cd HUBCSS &amp;&amp; npm run demo:dev</code></td><td>Démarre le playground de démo du design system.</td></tr>
   </table>
   <div class="info">
