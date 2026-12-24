@@ -390,6 +390,7 @@ created_at = Column(DateTime, default=datetime.utcnow)
 - **SSE via `EventSource`** : le token JWT DOIT être passé en query string (`?token=...`) car `EventSource` ne supporte pas les headers HTTP personnalisés.
 - **Refresh proactif** : côté frontend, rafraîchir le token 2 minutes avant son expiration (TTL par défaut : **15 min** — `ACCESS_TOKEN_EXPIRE_MINUTES=15`).
 - **`ExpiredSignatureError`** : ne JAMAIS avaler cette exception dans `hub_auth._try_decode()`. Elle doit remonter pour que le frontend puisse déclencher un refresh.
+- **Session résiliente** : un échec réseau du refresh ne déconnecte jamais (retry avec backoff, requêtes en attente puis rejeu) ; seuls un 401/403 explicites du endpoint d'auth déconnectent. Le contrat est fourni par le socle (`AuthContext` du paquet `@poulidor/hub-socle`) — ne pas le réimplémenter dans l'app (skill `resilient-session`).
 
 ### 3.7 Logging
 
@@ -885,6 +886,24 @@ make lint-classes                 # Classes HUBCSS du frontend (aucune classe fa
   pin `APP_SOCLE_VERSION` aligné par `make sync-env` (échec explicite si
   l'image manque). Fin de la duplication du transverse. (2.35.1 : accueil à
   un seul en-tête + état « Connexion au Hub... » au boot d'auth.)
+- **Session résiliente** (socle 2.52.0) : un échec **réseau** du refresh (Hub ou API
+  qui redémarre, timeout, 5xx) ne déconnecte plus — retry avec backoff (1 s → 30 s,
+  7 essais), tokens conservés, requêtes en vol mises en attente puis rejouées une
+  fois à la reconnexion (délai borné à 2 min). Seuls un **401/403 explicites** du
+  endpoint d'auth déconnectent. Fourni par `@poulidor/hub-socle` : une app n'écrit
+  jamais son propre client auth ; `useAuth()` expose `reconnecting`,
+  `replayAfterReconnect`, `notifyReconnected`, et les hooks `useApiQuery` /
+  `useApiMutation` héritent du contrat sans code ajout. Référence :
+  `HUBsocle/.opencode/skills/resilient-session/SKILL.md`.
+- **Bandeau « Reconnexion en cours… »** (2.46.0) : `frontend/src/routes/root.jsx`
+  affiche un bandeau discret (`<div class="reconnect-banner" role="status">`) quand
+  `reconnecting` est vrai — optionnel à l'usage, aucune logique de déconnexion à
+  écrire.
+- **Skills d'app : le socle source de vérité** (2.45.0) : les skills opencode d'une
+  app (`.opencode/skills/`) sont copiés du socle (`HUBsocle/.opencode/skills/`) —
+  cibles `make sync-skills` (resynchronisation, `HUBSOCLE_DIR`, défaut
+  `../HUBsocle`) et `make sync-skills-check` (parité, CI). Un skill à corriger se
+  corrige dans le socle, jamais dans la copie de l'app.
 
 - **Structure canonique CSS-first** (2.30.0-2.30.1) : `components/PageHeader.jsx` + `ExampleList.jsx` (remplace `DataTable.jsx`, supprimé), purge du CSS ad hoc de `app.css` → classes `hub-*` du seed HUBCSS (0.3.0) ; directive de consommation dans `frontend/README.md` ; rebranding INITIALISE robuste (échec explicite si motif absent).
 - **Skill `data-generate`** (2.29.0) : données de test sans données réelles — synthétiques ou anonymisation `exemple-app-9` obligatoire avant tout usage de données réelles.
@@ -983,6 +1002,8 @@ make lint-classes                 # Classes HUBCSS du frontend (aucune classe fa
 | `make ai-index` | Régénère `AI_INDEX.md` |
 | `make update-ds` | Synchronise le seed HUBCSS (vendor, sha256 vérifiés — remplace l'ancienne `refresh-design-seed`) |
 | `make hub-mcp-check` | Vérifie que le paquet `hub-mcp` installé (venv partagé) == `HUB_MCP_VERSION` épinglée (CI) |
+| `make sync-skills` | Resynchronise `.opencode/skills/` depuis le socle (`HUBSOCLE_DIR`, défaut `../HUBsocle`) ; n'efface pas les skills locaux absents du socle |
+| `make sync-skills-check` | Vérifie la parité `.opencode/skills/` ↔ socle sans écrire (échec si dérive ou source absente) |
 | `make init` | ⚠️ Déprécié — utiliser les scripts `INITIALISE` (cf. §2.2) |
 
 ---
@@ -1114,6 +1135,7 @@ HTTPS_ENABLED=false
 |----------|---------------|----------|
 | Hot-reload ne détecte pas les changements | Fichier hors du volume monté | Vérifier `docker-compose.dev.yml` (volumes) |
 | `401 Unauthorized` sur toutes les routes | Token expiré | Se reconnecter (`/api/auth/login`) |
+| Bandeau « Reconnexion en cours… », requêtes en attente | Hub ou API injoignable (redémarrage, coupure réseau) | Rien à faire : le socle réessaie (backoff) et rejoue les requêtes à la reconnexion ; seuls un 401/403 explicites déconnectent (skill `resilient-session`) |
 | `403 Forbidden` | Rôle insuffisant | Vérifier le rôle dans `require_role()` |
 | CORS errors dans le navigateur | `APP_HOST` mal configuré | Vérifier l'auto-détection dans `entrypoint.sh` |
 | Modifications frontend invisibles | Cache navigateur | Hard refresh (Ctrl+Shift+R), vider le cache |
@@ -1168,6 +1190,8 @@ python -c "from backend.database import engine; print('OK')"
 | Déploiement distant | `HUBapp_TEMPLATE_base/docs/REMOTE_APPS.md` |
 | HTTPS et certificats | `HUBapp_TEMPLATE_base/docs/HTTPS.md` |
 | Migrations SQL (détail) | `HUBapp_TEMPLATE_base/.github/instructions/migrations-sql.instructions.md` |
+| Catalogue des outils hub-mcp (signatures, permissions) | `HUBapp_TEMPLATE_base/docs/HUB_MCP.md` |
+| Session côté front : refresh, reconnexion, rejeu des requêtes | `HUBsocle/.opencode/skills/resilient-session/SKILL.md` |
 | Créer une app (skill IA) | `.opencode/skills/create-hub-app/SKILL.md` |
 
 ### B. Référence croisée des docs existantes
@@ -1183,6 +1207,7 @@ python -c "from backend.database import engine; print('OK')"
 | `HUBapp_TEMPLATE_base/docs/HTTPS.md` | 207 | Configuration SSL/HTTPS (défaut activé) |
 | `HUBapp_TEMPLATE_base/docs/MIGRATION_M2M_CANARY.md` | 60 | Activation M2M renforcé |
 | `HUBapp_TEMPLATE_base/docs/client-profile.example.json` | 31 | Exemple fiche client |
+| `HUBapp_TEMPLATE_base/docs/HUB_MCP.md` | 155 | Catalogue des outils `hub_*` du serveur MCP du Hub (par domaine, signatures, permissions) — miroir du dépôt `hub-mcp` |
 
 \* Nombres de lignes indicatifs (template 2.30.1) — à re-vérifier avant de s'y fier.
 

@@ -18,15 +18,15 @@ contact privé des mainteneurs, en incluant :
 ## Périmètre
 
 Sont concernés l'ensemble des composants du stack : le Hub
-([HUB_base](https://github.com/POULIDOR-Audit-Developpement/HUB_base)) —
-backend FastAPI, frontend React, PKI interne, routage DNS/SNI, flux
+([HUB](https://github.com/poulidor-hub/HUB)) —
+backend FastAPI, front SPA (JavaScript natif), PKI interne, routage DNS/SNI, flux
 d'authentification (JWT RS256, M2M) —, le socle
-([HUBsocle](https://github.com/POULIDOR-Audit-Developpement/HUBsocle)), le
+([HUBsocle](https://github.com/poulidor-hub/HUBsocle)), le
 template d'applications
-([HUBapp_TEMPLATE_base](https://github.com/POULIDOR-Audit-Developpement/HUBapp_TEMPLATE_base)),
-le design system ([HUBCSS](https://github.com/POULIDOR-Audit-Developpement/HUBCSS)),
-la CLI ([Hubctl](https://github.com/POULIDOR-Audit-Developpement/Hubctl)) et le
-serveur MCP ([hub-mcp](https://github.com/POULIDOR-Audit-Developpement/hub-mcp)),
+([HUBapp-template](https://github.com/poulidor-hub/HUBapp-template)),
+le design system ([HUBCSS](https://github.com/poulidor-hub/HUBCSS)),
+la CLI ([hubctl](https://github.com/poulidor-hub/hubctl)) et le
+serveur MCP ([hub-mcp](https://github.com/poulidor-hub/hub-mcp)),
 ainsi que les images Docker publiées.
 
 ## Versions supportées

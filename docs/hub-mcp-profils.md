@@ -45,6 +45,16 @@ commande `hub_mcp.server` en direct) :
 **Le changement n'est effectif qu'après redémarrage du serveur MCP**
 (relancer opencode / le process hub-mcp).
 
+## Catalogue complet des outils
+
+La liste exhaustive (outils par domaine, signatures, permissions) n'est pas
+dupliquée dans le méta : elle vit dans le gabarit,
+`HUBapp_TEMPLATE_base/docs/HUB_MCP.md`, copié dans chaque app créée depuis lui
+(`docs/HUB_MCP.md` à la racine de l'app). Ce document est un miroir du dépôt
+`hub-mcp` ; en cas de doute, la liste réelle est celle exposée par le serveur
+MCP actif. L'installation et la version épinglée se contrôlent côté app par
+`make hub-mcp-check` (cible du `Makefile` du gabarit et des apps).
+
 ## Conséquences audit côté HUB (origin)
 
 - Tout appel Hub-bound émis par hub-mcp porte le marqueur `X-Hub-Via: hub-mcp`
