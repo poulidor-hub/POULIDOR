@@ -1,3 +1,13 @@
+## [0.107.67] - 24 décembre 2026
+
+### ⚡ Pointeur HUB_base 3.161.0 — catégorie admin « Sécurité » + reloads routing par condition
+- Pointeur `HUB_base` → 3.161.0 : nouvelle carte admin « Sécurité » (pilules Firewall ·
+  Connexions déléguant aux modules existants, route `#admin/security`), « Accès & routage »
+  allégé à trois onglets (Applications · Services tiers · Ports — lecture seule) et
+  publication routing en attente par condition sur l'état des conteneurs (deadline 60 s,
+  erreur actionnable — remplace le budget fixe 4×5 s à l'origine des « reloads impossibles
+  après 4 tentatives » observés au boot). Détail : `HUB_base/CHANGELOG.md` [3.161.0].
+
 ## [0.107.66] - 24 décembre 2026
 
 ### ⚡ Pointeur HUB_base 3.160.0 — vues admin « Connexions » et « Firewall »
