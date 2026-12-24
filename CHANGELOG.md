@@ -1,3 +1,7 @@
+## [0.107.64] - 24 décembre 2026
+
+### ⚡ Pointeur sous-module — badge HUBsocle
+- `HUBsocle` 2.52.2 — le badge README du socle suit VERSION (sync/bump, contrôle `--check`) ; rattrapage du badge resté à 2.52.0 lors de la 2.52.1. Détails : CHANGELOG HUBsocle 2.52.2.
 ## [0.107.63] - 24 décembre 2026
 
 ### ⚡ Pointeur hubctl 0.38.0 — routes hôte pour les vues admin Connexions et Firewall
