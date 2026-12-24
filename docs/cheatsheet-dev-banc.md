@@ -51,6 +51,13 @@ docker compose -p pouly-test -f HUB_base/docker-compose.yml -f HUB_base/docker-c
 ⚠️ En `up-dev`, le code est **monté** (pas besoin de rebuild). En `up-prod`,
 le code est baké : **toute modif = `make build`** avant `up-prod`.
 
+**Front du Hub** : la page `HUB_base/frontend/public/index.html` est assemblée
+à partir de fragments (`HUB_base/frontend/partials/`) ; sur `main`, elle est
+commitée assemblée. Avant de retoucher le front, lire le workflow de reprise
+(`collapse`, `build --in-place`, `check`) dans l'en-tête de
+`HUB_base/scripts/build_index.py` — `check` refuse toute dérive entre un
+fragment et la page.
+
 ---
 
 ## 3. Réinitialisations — les scripts `scripts/banc/`
