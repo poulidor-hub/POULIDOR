@@ -645,3 +645,39 @@ Toute release d'un composant (HUB_base, hubctl, HUBCSS…) passe par
 le méta-repo. C'est ce pointeur que `hubctl update hub` applique — la règle
 « une release composant = une release méta » garantit que la mise à jour du
 Hub est toujours reproductible côté serveur.
+
+### Les gardes de version
+
+Rien ne s'appuie sur la discipline seule — un contrôle refuse une release
+incohérente avant qu'elle ne parte :
+
+- **`hubctl release check`** (lecture seule) : cohérence de la source de
+  version, de la tête du CHANGELOG, des dérivés, du badge README, de la
+  version affichée et des pointeurs de sous-modules ; `--all` couvre le méta
+  et ses sous-modules, `--staged` juge en plus le périmètre du commit de
+  release. Les sous-commandes `bump`, `pointer` et `archive` écrivent (bump
+  gardé, pointeur de sous-module, archivage du CHANGELOG) mais ne committent,
+  ne poussent et ne taggent jamais : la release reste un geste du mainteneur.
+- **Hook `pre-push`** (`bash scripts/install-version-guard.sh`, depuis la
+  racine du dépôt) : refuse toute régression de `VERSION`, sur n'importe
+  quelle branche ; un push vers `main` qui change `VERSION` est un push de
+  release — il lance `hubctl release check` et refuse le push si le contrôle
+  échoue ou ne peut pas analyser.
+- **CI du méta** (job `coherence-release`) : `VERSION` == badge du README ==
+  première entrée du CHANGELOG.
+- **`bash scripts/sync-parc-version.sh --check`** : la version affichée
+  (badge README, pages du guide) ne dérive pas de `VERSION`.
+
+### Publier sur le canal public (mainteneurs)
+
+Les mains privées des sept dépôts sont publiées vers l'org publique
+`poulidor-hub` par `scripts/publish-public.sh` — sans rebase, le méta en
+dernier (ses sous-modules référencent des commits qui doivent déjà être
+publics). Sans option, le script est un **dry-run** : il exécute tout le
+pré-vol et ne pousse rien ; `--yes` publie, `--verify` reclone anonymement le
+méta public pour contrôler le résultat. Le pré-vol refuse — et un refus
+signifie **aucun push nulle part** — un dépôt public qui porte des commits
+étrangers, un dépôt injoignable, une valeur interdite trouvée par la garde
+`oss-guard` dans la plage à publier, une garde inutilisable, ou une
+incohérence de version (`hubctl release check --all`). Détail, options et
+codes de sortie : en-tête du script.

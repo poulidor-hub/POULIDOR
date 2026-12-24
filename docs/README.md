@@ -45,7 +45,7 @@ propre documentation et ne sont pas repris.
 
 | Chemin | Objet |
 |---|---|
-| [`docs/ops/mise-a-jour.md`](ops/mise-a-jour.md) | Mise à jour du parc : la routine officielle — routine par serveur, rôles, sémantique d'`update hub`, apps par le moteur, centre de mises à jour de l'interface Hub, migration des stations, réécriture d'historique, réparation d'une fiche. |
+| [`docs/ops/mise-a-jour.md`](ops/mise-a-jour.md) | Mise à jour du parc : la routine officielle — routine par serveur, rôles, sémantique d'`update hub`, apps par le moteur (rebuild d'une app compris), centre de mises à jour de l'interface Hub, migration des stations, réécriture d'historique, réparation d'une fiche, gardes de version, publication sur le canal public. |
 
 ## Guide du HUB — guide technique intégré (`guide-hub/`)
 
