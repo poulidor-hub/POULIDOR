@@ -26,6 +26,7 @@ existe partout : `hubctl --dry-run update hub`, `hubctl --dry-run update app
 |---|---|
 | `hubctl update <hub\|app <slug>\|all>`, `hubctl app install` | **LA** commande de mise à jour et d'installation — un client du moteur transactionnel (pré-checks, point de restauration, retour arrière base comprise) |
 | `hubctl update apps-scan` | Rapport d'adoption du parc, en lecture seule (apps gérées, non gérées, ateliers, arbres modifiés) |
+| `hubctl app rebuild <slug>`, `hubctl rollback <hub\|slug> --confirm` | reconstruire une app sur le code en place, revenir au dernier point de restauration — les deux par le même moteur transactionnel |
 | `hubctl doctor [--fix] [--yes]` | diagnostic des clones + réalignements sûrs |
 | `hub.sh` | exploitation infra : start/stop/restart/logs/status/selftest/rebuild |
 | `hub.sh update` | simple délégation → `hubctl update hub` |
@@ -216,7 +217,11 @@ La transaction est celle du Hub (six étapes, cf. « Sémantique de `update hub`
 - **plan** : versions de → à, dossier et projet compose réels, fusion du
   `.env`, étapes hôte, avertissements ;
 - **point de restauration** : étiquettes de retour arrière `:rollback-<version>`
-  vérifiées, `pg_dump` de la base postgres de l'app, copie du `.env` ;
+  vérifiées, `pg_dump` de la base postgres de l'app, copie du `.env` — sur un
+  compose qui porte **plusieurs** services postgres (une app enveloppant un
+  outil externe muni de sa propre base), la base dumpée est celle du service
+  qui suit la convention du gabarit (`container_name: ${APP_SLUG}-postgres`) ;
+  à défaut, le premier service à image postgres du fichier ;
 - **bascule courte** : arrêt du projet, avancement du dépôt au SHA figé,
   `.env` final, `up -d` depuis des images déjà construites — jamais
   `sync-env`, jamais `make` ;
@@ -257,6 +262,39 @@ lorsque la liste ou le joker ne couvre qu'**une seule** app, le code du moteur
 est rendu, comme pour une app seule. Les codes `2` et `4` sont rendus tels
 quels et arrêtent la série. Le motif précis de chaque app se lit dans le
 verdict affiché à la fin du suivi et dans le journal du moteur.
+
+### Reconstruire une app (rebuild)
+
+Cas d'usage : la vue **Mises à jour** du Hub signale « ⚠ tourne vX — rebuild
+requis » — le dépôt de l'app est à la cible, mais ses conteneurs tournent
+sur un build antérieur. Une mise à jour ordinaire conclurait
+`already_up_to_date` sans rien reconstruire ; le rebuild, lui, refait la
+transaction **sur le code en place** :
+
+```bash
+hubctl app rebuild <slug> [--yes]     # dans le Hub : bouton Rebuild de la ligne « rebuild requis »
+```
+
+- **Même transaction que la mise à jour** (six étapes, point de restauration
+  compris) : le moteur reçoit un job `update` portant le drapeau `rebuild` —
+  le court-circuit « déjà à jour » est sauté ; workspace, `.env` final, build,
+  bascule courte, porte de santé et retour arrière automatique sont rejoués
+  à l'identique. Dans le Hub, le bouton suit le même flux que « Mettre à
+  jour » (plan, approbation, suivi, historique, rollback).
+- **Socle** : le build utilise les images du socle épinglé
+  (`APP_SOCLE_VERSION`) ; si elles sont absentes de l'hôte, le **socle
+  courant** est employé et `APP_SOCLE_VERSION` du `.env` final ré-épinglé à
+  sa version — le plan l'annonce (« réaligné par rebuild (images de <pin>
+  absentes) »).
+- **Refus avant soumission** : un atelier actif sur l'app (le fermer d'abord).
+- **Prérequis** : le moteur (`hubctl-update`) en **0.37.0 minimum**. Un démon
+  plus ancien ne connaît pas le drapeau : le Hub répond alors 502 « démon hôte
+  trop ancien pour le rebuild — mettez à jour hubctl puis redémarrez
+  hubctl-update » — jamais une acceptation muette ; le 409 « un job est déjà
+  en cours » reste rendu tel quel.
+- **Codes de sortie** : ceux de `update app` — `0` reconstruite et saine,
+  `1` échec, `2` confirmation refusée, `3` retour arrière automatique,
+  `4` moteur injoignable ou ancien démon.
 
 ### Installer une app
 
@@ -342,6 +380,11 @@ La documentation utilisateur détaillée vit dans `HUB_base/docs/GUIDE_ADMIN.md`
   Opération audité avec le point choisi ; le point d'origine est conservé
   après un retour réussi (remplacé par la prochaine mise à jour réussie) et
   un rollback ne peut pas être annulé.
+- **Rebuild** : la ligne d'une app dont les conteneurs tournent sur un build
+  antérieur à son dépôt porte le chip « ⚠ tourne vX — rebuild requis » et un
+  bouton **Rebuild** à la place de « Mettre à jour » — même flux que la mise
+  à jour (plan, approbation, suivi, historique, rollback). Exige le moteur en
+  0.37.0 minimum ; cf. « Reconstruire une app (rebuild) ».
 - **Notifications** : chaque verdict et chaque « étape hôte requise » notifie
   une fois les admins actifs (message + temps réel), avec lien vers la vue.
 - **Badge navbar** : signale une mise à jour disponible ; disparaît quand
