@@ -354,13 +354,16 @@ PAT ne figure jamais dans un journal, un `job.json` ni une ligne de commande.
 - `resume` et `recheck` sont refusés hors de leur état d'attente et consommés
   une seule fois.
 
-### Limites de cette livraison
+### Limites de la livraison 2 — toutes levées depuis
 
-L'onglet des apps de l'interface Hub passe encore par l'ancien moteur d'app
-de `hub-api` (livraison 3) ; pas de notification ni d'audit du verdict côté
-Hub ; l'identité des apps n'est pas enregistrée sur la fiche ; le retour
-arrière **manuel** revient avec la livraison 4 (bouton et job `kind=rollback`)
-— l'ancien retour arrière de la CLI, qui n'avait plus d'appelant, est retiré.
+À la livraison 2, l'interface Hub soumettait encore les apps par l'ancien
+chemin, sans notification ni audit du verdict, sans identité d'app sur la
+fiche, et sans retour arrière manuel. Ce n'est plus le cas : l'onglet
+**Mises à jour** soumet les apps au même moteur que la CLI (job, miroir SQL
+et audit), notifie les admins du verdict, enregistre l'identité de l'app sur
+sa fiche à la soumission, et le retour arrière manuel existe dans le Hub
+(bouton — cf. « le centre de mises à jour ») comme en CLI (`hubctl rollback
+<hub|slug> --confirm`, livraison 5).
 
 ## Mise à jour via l'interface Hub — le centre de mises à jour (livraison 4)
 
