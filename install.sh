@@ -437,6 +437,14 @@ fi
 install_host_service update
 install_host_service repair --no-start
 install_host_service repair.timer
+# hubctl-verify : test hebdo de restaurabilité (chantier C4, one-shot + timer
+# dimanche 03:30). Le check host_steps du moteur scanne TOUS les gabarits
+# packaging/*.service+*.timer : sans ces deux lignes, une install de zéro
+# bloque d'office sur « unit:hubctl-verify.service absente » et la consigne
+# « sudo ./install.sh » ne peut jamais la lever (constat labo public-zero
+# 24/12/2026 — miroir du contrat documenté dans install-lib.sh).
+install_host_service verify --no-start
+install_host_service verify.timer
 say ""
 
 # ── Phase 3.5 : Runner CI GitHub (self-hosted) — en opt-in (--runner) ────────
